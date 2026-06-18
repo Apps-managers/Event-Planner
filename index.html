@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Event Planner — ثبت‌نام ایونت‌های رقص و رپ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E0E12">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Event Planner">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ============ سیستم تم ============ */
+  :root{
+    --radius:16px;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+    /* تم پیش‌فرض: نئون شب */
+    --bg:#0E0E12; --bg2:#15151D; --surface:#1B1B26; --surface2:#23232F; --line:#2E2E3C;
+    --text:#F4F4F6; --muted:#8E8EA0;
+    --primary:#FFD23F; --accent:#FF2E63; --mint:#2BD9A3;
+    --on-primary:#0B0B0F; --on-accent:#ffffff;
+    --g1:rgba(255,46,99,.18); --g2:rgba(255,210,63,.14);
+    --topbar-bg:rgba(14,14,18,.78);
+  }
+  [data-theme="street"]{
+    --bg:#0B0E0D; --bg2:#111614; --surface:#161D1A; --surface2:#1E2723; --line:#2A352F;
+    --text:#EAF5EE; --muted:#82978C;
+    --primary:#C6F432; --accent:#22E0E0; --mint:#9BE870;
+    --on-primary:#0B140A; --on-accent:#04201F;
+    --g1:rgba(34,224,224,.16); --g2:rgba(198,244,50,.14); --topbar-bg:rgba(11,14,13,.8);
+  }
+  [data-theme="sunset"]{
+    --bg:#140C16; --bg2:#1B0F1E; --surface:#211425; --surface2:#2B1A30; --line:#3A2640;
+    --text:#F6ECF6; --muted:#A98DAE;
+    --primary:#FF8A4C; --accent:#FF3D81; --mint:#FFC65C;
+    --on-primary:#1C0A00; --on-accent:#ffffff;
+    --g1:rgba(255,61,129,.20); --g2:rgba(255,138,76,.16); --topbar-bg:rgba(20,12,22,.8);
+  }
+  [data-theme="ocean"]{
+    --bg:#0A1018; --bg2:#0E1622; --surface:#121E2C; --surface2:#192838; --line:#243748;
+    --text:#EAF2FB; --muted:#8198AE;
+    --primary:#2DD4BF; --accent:#3B82F6; --mint:#5EEAD4;
+    --on-primary:#04201C; --on-accent:#ffffff;
+    --g1:rgba(59,130,246,.20); --g2:rgba(45,212,191,.16); --topbar-bg:rgba(10,16,24,.82);
+  }
+  [data-theme="violet"]{
+    --bg:#0E0B16; --bg2:#140F20; --surface:#1A1329; --surface2:#221934; --line:#2F2447;
+    --text:#F1ECFB; --muted:#9A8CB8;
+    --primary:#A78BFA; --accent:#E879F9; --mint:#6EE7B7;
+    --on-primary:#120A22; --on-accent:#1A0820;
+    --g1:rgba(232,121,249,.20); --g2:rgba(167,139,250,.16); --topbar-bg:rgba(14,11,22,.82);
+  }
+  [data-theme="graffiti"]{
+    --bg:#0F0F10; --bg2:#161617; --surface:#1C1C1E; --surface2:#262628; --line:#34343A;
+    --text:#F4F4F4; --muted:#8E8E96;
+    --primary:#FFCC00; --accent:#FF3B3B; --mint:#39D98A;
+    --on-primary:#1A1500; --on-accent:#ffffff;
+    --g1:rgba(255,59,59,.18); --g2:rgba(255,204,0,.14); --topbar-bg:rgba(15,15,16,.82);
+  }
+  [data-theme="light"]{
+    --bg:#F3F3F0; --bg2:#FFFFFF; --surface:#FFFFFF; --surface2:#F1F1EE; --line:#E3E3DE;
+    --text:#17171A; --muted:#6B6B73;
+    --primary:#17171A; --accent:#FF2E63; --mint:#0F9B6E;
+    --on-primary:#ffffff; --on-accent:#ffffff;
+    --g1:rgba(255,46,99,.10); --g2:rgba(17,17,20,.05); --topbar-bg:rgba(255,255,255,.82);
+    --shadow:0 16px 40px rgba(0,0,0,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Vazirmatn',system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 90% -10%, var(--g1), transparent 60%),
+      radial-gradient(800px 500px at -10% 110%, var(--g2), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .3s, color .3s;
+  }
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit}
+  ::selection{background:var(--primary);color:var(--on-primary)}
+
+  /* ============ ساختار ============ */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:14px;
+    padding:14px 20px;
+    background:var(--topbar-bg);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:-.5px}
+  .brand .mark{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:var(--primary);color:var(--on-primary);font-weight:900;transform:rotate(-6deg);
+    box-shadow:3px 3px 0 var(--accent);font-size:18px;
+  }
+  .brand small{color:var(--muted);font-weight:500;font-size:12px}
+  .spacer{flex:1}
+  .who{color:var(--muted);font-size:13px}
+  .who b{color:var(--text)}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+
+  /* دکمه‌ها */
+  .btn{
+    border:none;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;
+    background:var(--surface2);color:var(--text);transition:.15s transform,.15s background;
+    border:1px solid var(--line);
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:var(--primary);color:var(--on-primary);border-color:transparent}
+  .btn.accent{background:var(--accent);color:var(--on-accent);border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+  .btn.danger{background:transparent;color:#ff8095;border-color:#5a2230}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* فرم‌ها */
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13px;color:var(--muted);font-weight:500}
+  .input,.select,.textarea{
+    width:100%;background:var(--bg2);border:1px solid var(--line);
+    color:var(--text);border-radius:11px;padding:11px 13px;font-size:14px;outline:none;
+    transition:.15s border-color;
+  }
+  .input:focus,.select:focus,.textarea:focus{border-color:var(--primary)}
+  .textarea{min-height:84px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+
+  .toggle{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text);
+    background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:9px 12px;cursor:pointer}
+  .toggle input{accent-color:var(--primary);width:16px;height:16px}
+
+  /* کارت */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+
+  /* ============ صفحه ورود ============ */
+  .auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .auth-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);
+    border-radius:22px;padding:28px;box-shadow:var(--shadow)}
+  .auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .auth-logo .mark{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    background:var(--primary);color:var(--on-primary);font-weight:900;font-size:24px;transform:rotate(-6deg);
+    box-shadow:4px 4px 0 var(--accent)}
+  .auth-title{font-weight:900;font-size:26px;letter-spacing:-1px}
+  .auth-sub{color:var(--muted);font-size:13px;margin:2px 0 22px}
+  .tabs{display:flex;gap:6px;background:var(--bg2);padding:5px;border-radius:13px;margin-bottom:20px;border:1px solid var(--line)}
+  .tabs button{flex:1;border:none;background:transparent;color:var(--muted);font-weight:700;
+    padding:9px;border-radius:9px;font-size:13px}
+  .tabs button.on{background:var(--primary);color:var(--on-primary)}
+
+  /* ============ موضوع‌ها (چیپس) ============ */
+  .topics{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+  .chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+  .chip.on{background:var(--text);color:var(--bg);border-color:transparent}
+
+  /* ============ گرید ایونت‌ها ============ */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .event{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;transition:.18s transform,.18s border-color}
+  .event:hover{transform:translateY(-3px);border-color:#3a3a4d}
+  .event .top{padding:8px;background:linear-gradient(120deg,var(--surface2),var(--surface));
+    border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .badge{font-size:11px;font-weight:800;padding:5px 10px;border-radius:8px;
+    background:var(--primary);color:var(--on-primary);transform:rotate(-2deg);display:inline-block}
+  .event .body{padding:16px;flex:1;display:flex;flex-direction:column;gap:10px}
+  .event h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.4px;line-height:1.4}
+  .meta{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+  .meta .ln{display:flex;gap:7px;align-items:center}
+  .meta .ln b{color:var(--text);font-weight:600}
+  .count{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mint);font-weight:700}
+  .event .foot{padding:14px 16px;border-top:1px solid var(--line)}
+  .status-pill{font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;text-align:center}
+  .st-pending{background:rgba(255,210,63,.12);color:var(--primary)}
+  .st-approved{background:rgba(43,217,163,.14);color:var(--mint)}
+  .st-rejected{background:rgba(255,46,99,.14);color:#ff8095}
+
+  .ticket-tag{font-size:11px;color:var(--accent);font-weight:800;border:1px dashed var(--accent);
+    padding:3px 8px;border-radius:7px}
+  .free-tag{font-size:11px;color:var(--mint);font-weight:800;border:1px dashed var(--mint);
+    padding:3px 8px;border-radius:7px}
+
+  /* ============ مودال ============ */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+    z-index:60;display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto}
+  .overlay.show{display:flex}
+  .modal{width:min(560px,100%);background:var(--surface);border:1px solid var(--line);
+    border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .modal .head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .modal .head h2{margin:0;font-size:19px;font-weight:800}
+  .modal .x{background:var(--surface2);border:1px solid var(--line);color:var(--muted);
+    width:34px;height:34px;border-radius:10px;font-size:18px}
+  .modal .content{padding:20px}
+
+  /* ============ بخش‌های ادمین ============ */
+  .sec-tabs{display:flex;gap:8px;margin:0 -20px 22px;padding:6px 20px;overflow-x:auto;
+    position:sticky;top:62px;z-index:30;background:linear-gradient(var(--bg),var(--bg) 70%,transparent);
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sec-tabs::-webkit-scrollbar{display:none}
+  .sec-tabs button{flex:0 0 auto;background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    padding:10px 16px;border-radius:999px;font-weight:700;font-size:13.5px;white-space:nowrap;
+    transition:.15s transform,.15s background,.15s color}
+  .sec-tabs button:hover{transform:translateY(-1px);color:var(--text)}
+  .sec-tabs button.on{background:linear-gradient(135deg,var(--primary),var(--accent));
+    color:var(--on-accent);border-color:transparent;box-shadow:0 6px 18px -6px var(--accent)}
+  .list-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);
+    border-radius:13px;background:var(--surface);margin-bottom:10px;flex-wrap:wrap}
+  .list-row .grow{flex:1;min-width:160px}
+  .list-row h4{margin:0 0 3px;font-size:16px;font-weight:800}
+  .list-row .sub{color:var(--muted);font-size:12px}
+  .tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:7px;background:var(--surface2);color:var(--muted)}
+  .tag.live{color:var(--mint)} .tag.draft{color:var(--primary)}
+
+  .reg-row{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);
+    border-radius:13px;background:var(--surface);margin-bottom:10px;flex-wrap:wrap}
+  .reg-row .avatar{width:42px;height:42px;border-radius:11px;background:var(--surface2);
+    display:grid;place-items:center;font-weight:800;color:var(--primary)}
+
+  .receipt-thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);cursor:pointer}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--text);color:var(--bg);padding:13px 22px;border-radius:13px;font-weight:700;
+    z-index:90;box-shadow:var(--shadow);opacity:0;transition:.25s;font-size:14px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  .toast.err{background:var(--accent);color:var(--on-accent)}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty .big{font-size:46px;margin-bottom:10px}
+  .hidden{display:none!important}
+  .grid-toggles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:14px}
+  .price{font-weight:800;color:var(--primary)}
+  hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
+  .small{font-size:12px;color:var(--muted)}
+
+  /* دکمه‌ی شناور تنظیمات/تم */
+  .fab{position:fixed;bottom:20px;left:20px;z-index:80;width:50px;height:50px;border-radius:50%;
+    border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:20px;
+    box-shadow:var(--shadow);display:grid;place-items:center;transition:.15s transform}
+  .fab:hover{transform:translateY(-2px) rotate(20deg)}
+
+  /* انتخاب تم */
+  .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+  .theme-card{border:1px solid var(--line);border-radius:13px;padding:10px;background:var(--bg2);
+    cursor:pointer;text-align:center;transition:.15s transform,.15s border-color}
+  .theme-card:hover{transform:translateY(-2px)}
+  .theme-card.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset}
+  .swatch{height:34px;border-radius:9px;display:flex;overflow:hidden;margin-bottom:7px}
+  .swatch span{flex:1}
+  .theme-card .nm{font-size:12px;font-weight:700}
+
+  /* جستجوی ایونت */
+  .searchbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .searchbar input{flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--line);
+    color:var(--text);border-radius:12px;padding:11px 14px;font-size:14px;outline:none}
+  .searchbar input:focus{border-color:var(--primary)}
+
+  /* آواتار تاپ‌بار */
+  .me-avatar{width:32px;height:32px;border-radius:9px;object-fit:cover;border:1px solid var(--line);background:var(--surface2)}
+
+  /* لینک‌های پلتفرم */
+  .social-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
+    background:var(--surface2);border:1px solid var(--line);color:var(--text);
+    padding:6px 11px;border-radius:999px;text-decoration:none;margin:3px 0 0 6px}
+  .social-pill:hover{border-color:var(--primary)}
+
+  .conn-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:var(--muted)}
+  .conn-dot.ok{background:var(--mint)} .conn-dot.bad{background:var(--accent)}
+  .warn-box{background:rgba(255,46,99,.10);border:1px solid var(--accent);color:var(--text);
+    border-radius:11px;padding:11px 13px;font-size:13px;margin-top:10px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<button class="fab" onclick="openSettings()" title="تنظیمات و تم">⚙</button>
+<!-- ====================== صفحه ورود ====================== -->
+<div id="authView" class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="mark" style="font-size:15px">EP</div>
+      <div>
+        <div class="auth-title">Event Planner</div>
+        <div class="small">رقص و رپ</div>
+      </div>
+    </div>
+    <div class="auth-sub">برای ثبت‌نام در ایونت‌ها وارد شو یا حساب بساز.</div>
+    <div class="small" style="margin:-12px 0 18px">این نسخه آفلاین کار می‌کند؛ اطلاعات روی همین مرورگر ذخیره می‌شود. ورود ادمین: admin / admin1234</div>
+
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="setAuthTab('login')">ورود</button>
+      <button id="tabRegister" onclick="setAuthTab('register')">ثبت‌نام</button>
+      <button id="tabAdmin" onclick="setAuthTab('admin')">ادمین</button>
+    </div>
+
+    <!-- ورود کاربر -->
+    <div id="formLogin">
+      <div class="field"><label>نام کاربری</label><input id="li_user" class="input" autocomplete="username"></div>
+      <div class="field"><label>رمز عبور</label><input id="li_pass" type="password" class="input" autocomplete="current-password"></div>
+      <button class="btn primary" style="width:100%" onclick="doLogin()">ورود</button>
+    </div>
+
+    <!-- ثبت‌نام کاربر -->
+    <div id="formRegister" class="hidden">
+      <div class="field"><label>شماره تلفن</label><input id="rg_phone" class="input" inputmode="tel" placeholder="۰۹..."></div>
+      <div class="field"><label>ایمیل</label><input id="rg_email" class="input" type="email" dir="ltr" placeholder="you@example.com"></div>
+      <div class="field"><label>نام کاربری (یکتا)</label><input id="rg_user" class="input"></div>
+      <div class="field"><label>رمز عبور</label><input id="rg_pass" type="password" class="input"></div>
+      <div class="field"><label>پیج اینستاگرام (اختیاری)</label><input id="rg_insta" class="input" dir="ltr" placeholder="@username یا لینک"></div>
+      <div class="field"><label>کانال یوتیوب (اختیاری)</label><input id="rg_yt" class="input" dir="ltr" placeholder="لینک کانال"></div>
+      <button class="btn primary" style="width:100%" onclick="doRegister()">ساخت حساب</button>
+    </div>
+
+    <!-- ورود ادمین -->
+    <div id="formAdmin" class="hidden">
+      <div class="field"><label>نام کاربری ادمین</label><input id="ad_user" class="input"></div>
+      <div class="field"><label>رمز ادمین</label><input id="ad_pass" type="password" class="input"></div>
+      <button class="btn accent" style="width:100%" onclick="doAdminLogin()">ورود به پنل</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== اپ کاربر ====================== -->
+<div id="userView" class="hidden">
+  <div class="topbar">
+    <div class="brand"><span class="mark" style="font-size:14px">EP</span> Event Planner</div>
+    <div class="spacer"></div>
+    <img id="u_avatar" class="me-avatar hidden" alt="">
+    <span class="who">سلام <b id="u_name"></b></span>
+    <button class="btn ghost sm" onclick="openProfile()">پروفایل من</button>
+    <button class="btn ghost sm" onclick="logout()">خروج</button>
+  </div>
+  <div class="wrap">
+    <div class="sec-tabs">
+      <button id="usecAttend"   class="on" onclick="setUserSec('attend')">🎟 شرکت در ایونت</button>
+      <button id="usecAttended" onclick="setUserSec('attended')">✅ شرکت‌کرده</button>
+      <button id="usecHost"     onclick="setUserSec('host')">➕ برگزاری ایونت</button>
+      <button id="usecHosted"   onclick="setUserSec('hosted')">🎤 برگزارشده‌ها</button>
+      <button id="usecPoints"   onclick="setUserSec('points')">🏆 امتیازها</button>
+    </div>
+
+    <div id="uAttend">
+      <div class="searchbar"><input id="eventSearch" placeholder="جستجوی ایونت…" oninput="renderEvents()"></div>
+      <div id="topicsBar" class="topics"></div>
+      <div id="eventsGrid" class="grid"></div>
+    </div>
+
+    <div id="uAttended" class="hidden"></div>
+
+    <div id="uHost" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0">درخواست برگزاری ایونت</h2>
+        <div class="small" style="margin-bottom:14px">فرم را پر کن و ثبت کن؛ بعد از تایید ادمین، ایونتت در لیست عمومی نمایش داده می‌شود.</div>
+        <div class="field"><label>عنوان</label><input id="h_title" class="input"></div>
+        <div class="row">
+          <div class="field"><label>موضوع</label><select id="h_topic" class="select"></select></div>
+          <div class="field"><label>تاریخ برگزاری</label><input id="h_date" type="date" class="input"></div>
+        </div>
+        <div class="field"><label>زمان/جزئیات (متن آزاد)</label><input id="h_time" class="input" placeholder="مثلا: جمعه ساعت ۱۸"></div>
+        <div class="field"><label>توضیحات</label><textarea id="h_desc" class="textarea"></textarea></div>
+        <div class="row">
+          <div class="field"><label>برگزارکننده‌ها</label><input id="h_org" class="input"></div>
+          <div class="field"><label>آدرس محل</label><input id="h_addr" class="input"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>ظرفیت (۰ = نامحدود)</label><input id="h_cap" type="number" class="input" value="0"></div>
+          <div class="field"></div>
+        </div>
+        <label class="toggle" style="margin-bottom:12px"><input type="checkbox" id="h_ticket" onchange="document.getElementById('hTicketBox').classList.toggle('hidden', !this.checked)"> تیکت/پرداخت لازم دارد</label>
+        <div id="hTicketBox" class="row hidden">
+          <div class="field"><label>قیمت (تومان)</label><input id="h_price" type="number" class="input" value="0"></div>
+          <div class="field"><label>شماره حساب/کارت</label><input id="h_bank" class="input"></div>
+        </div>
+        <button class="btn primary" onclick="submitHostRequest()">ثبت درخواست برگزاری</button>
+      </div>
+    </div>
+
+    <div id="uHosted" class="hidden"></div>
+
+    <div id="uPoints" class="hidden"></div>
+  </div>
+</div>
+
+<!-- ====================== پنل ادمین ====================== -->
+<div id="adminView" class="hidden">
+  <div class="topbar">
+    <div class="brand"><span class="mark" style="background:var(--accent);color:var(--on-accent);box-shadow:4px 4px 0 var(--primary)">A</span> پنل ادمین</div>
+    <div class="spacer"></div>
+    <span class="who">ادمین: <b id="a_name"></b></span>
+    <button class="btn ghost sm" onclick="logout()">خروج</button>
+  </div>
+  <div class="wrap">
+    <div class="sec-tabs">
+      <button id="secEvents" class="on" onclick="setAdminSec('events')">📅 ایونت‌ها</button>
+      <button id="secNew" onclick="setAdminSec('new')">➕ ایونت جدید</button>
+      <button id="secReg" onclick="setAdminSec('reg')">🧾 بررسی درخواست‌ها</button>
+      <button id="secEventReq" onclick="setAdminSec('eventreq')">📨 درخواست برگزاری</button>
+      <button id="secUsers" onclick="setAdminSec('users')">👥 کاربرها</button>
+      <button id="secTopics" onclick="setAdminSec('topics')">🏷 موضوع‌ها</button>
+    </div>
+
+    <div id="adminUsers" class="hidden"></div>
+    <div id="adminEventReq" class="hidden"></div>
+
+    <div id="adminEvents"></div>
+
+    <div id="adminNew" class="hidden">
+      <div class="card">
+        <h2 id="formEventTitle" style="margin-top:0">ساخت ایونت جدید</h2>
+        <input type="hidden" id="ev_id">
+        <div class="field"><label>عنوان</label><input id="ev_title" class="input"></div>
+        <div class="row">
+          <div class="field"><label>موضوع (برای تفکیک)</label><select id="ev_topic" class="select"></select></div>
+          <div class="field"><label>تاریخ برگزاری (برای تأیید حضور)</label><input id="ev_date" type="date" class="input"></div>
+        </div>
+        <div class="field"><label>زمان/جزئیات (متن آزاد)</label><input id="ev_time" class="input" placeholder="مثلا: جمعه ۲۲ خرداد، ساعت ۱۸"></div>
+        <div class="field"><label>توضیحات</label><textarea id="ev_desc" class="textarea"></textarea></div>
+        <div class="row">
+          <div class="field"><label>برگزارکننده‌ها</label><input id="ev_org" class="input"></div>
+          <div class="field"><label>آدرس پلاتو / محل</label><input id="ev_addr" class="input"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>ظرفیت (۰ = نامحدود)</label><input id="ev_cap" type="number" class="input" value="0"></div>
+          <div class="field"><label>وضعیت</label>
+            <select id="ev_status" class="select">
+              <option value="draft" selected>پیش‌نویس (تا انتشار، مخفی)</option>
+              <option value="published">منتشرشده (قابل دیدن)</option>
+            </select>
+          </div>
+        </div>
+        <label class="toggle" style="margin-bottom:12px"><input type="checkbox" id="ev_ticket" onchange="toggleTicket()"> این ایونت تیکت/پرداخت لازم دارد</label>
+        <div id="ticketBox" class="row hidden">
+          <div class="field"><label>قیمت تیکت (تومان)</label><input id="ev_price" type="number" class="input" value="0"></div>
+          <div class="field"><label>شماره حساب / کارت برای واریز</label><input id="ev_bank" class="input"></div>
+        </div>
+
+        <hr class="sep">
+        <div class="small" style="margin-bottom:10px">چه چیزهایی برای کاربرها نمایش داده شود؟</div>
+        <div class="grid-toggles">
+          <label class="toggle"><input type="checkbox" id="ev_sAddr" checked> نمایش آدرس</label>
+          <label class="toggle"><input type="checkbox" id="ev_sOrg" checked> نمایش برگزارکننده</label>
+          <label class="toggle"><input type="checkbox" id="ev_sPrice" checked> نمایش قیمت</label>
+          <label class="toggle"><input type="checkbox" id="ev_sCap" checked> نمایش ظرفیت/تعداد</label>
+          <label class="toggle"><input type="checkbox" id="ev_sAtt"> نمایش لیست شرکت‌کننده‌ها</label>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn primary" onclick="saveEvent()" id="saveEvBtn">ذخیره ایونت</button>
+          <button class="btn ghost" onclick="resetEventForm();setAdminSec('events')">انصراف</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminReg" class="hidden">
+      <div class="field" style="max-width:320px">
+        <label>فیلتر بر اساس ایونت</label>
+        <select id="regFilter" class="select" onchange="loadRegistrations()"><option value="">همه ایونت‌ها</option></select>
+      </div>
+      <div id="regList"></div>
+    </div>
+
+    <div id="adminTopics" class="hidden">
+      <div class="card" style="margin-bottom:16px">
+        <div class="field" style="margin-bottom:8px"><label>افزودن موضوع جدید</label>
+          <input id="newTopic" class="input" placeholder="مثلا: جم رقص">
+        </div>
+        <button class="btn primary sm" onclick="addTopic()">افزودن</button>
+      </div>
+      <div id="topicsList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- مودال عمومی -->
+<div id="overlay" class="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="head"><h2 id="modalTitle"></h2><button class="x" onclick="closeModal()">×</button></div>
+    <div class="content" id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ====================================================================
+   پیکربندی — این آدرس را به آدرس بک‌اند خودت تغییر بده
+   وقتی روی سرور (مثلا Liara/ParsPack) بالا آوردی، اینجا را عوض کن.
+   برای تست محلی: http://127.0.0.1:8000
+   ==================================================================== */
+// آدرس سرور. خالی = حالت آفلاین (همه‌چیز داخل همین مرورگر، بدون سرور).
+// بعداً که سرور گرفتی، از پنل ⚙ آدرسش را وارد کن تا خودکار روی سرور برود.
+let API_BASE = localStorage.getItem('apiBase') || '';
+
+/* ====================== ابزار ====================== */
+const $ = id => document.getElementById(id);
+let TOKEN = localStorage.getItem('token') || null;
+let ROLE  = localStorage.getItem('role')  || null;
+let UNAME = localStorage.getItem('username') || null;
+let TOPICS = [];
+let ACTIVE_TOPIC = null;
+let ALL_EVENTS = [];
+
+/* ====================== تم ====================== */
+const THEMES = [
+  {id:'neon-night', name:'نئون شب', c:['#FFD23F','#FF2E63','#0E0E12']},
+  {id:'street',     name:'خیابان',  c:['#C6F432','#22E0E0','#0B0E0D']},
+  {id:'sunset',     name:'غروب',    c:['#FF8A4C','#FF3D81','#140C16']},
+  {id:'ocean',      name:'اقیانوس', c:['#2DD4BF','#3B82F6','#0A1018']},
+  {id:'violet',     name:'بنفش',    c:['#A78BFA','#E879F9','#0E0B16']},
+  {id:'graffiti',   name:'گرافیتی', c:['#FFCC00','#FF3B3B','#0F0F10']},
+  {id:'light',      name:'روشن',    c:['#17171A','#FF2E63','#F3F3F0']},
+];
+function applyTheme(id){
+  document.documentElement.setAttribute('data-theme', id);
+  localStorage.setItem('theme', id);
+  document.querySelectorAll('.theme-card').forEach(el=>el.classList.toggle('on', el.dataset.theme===id));
+}
+applyTheme(localStorage.getItem('theme') || 'neon-night');
+
+function toast(msg, isErr){
+  const t = $('toast'); t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(()=>t.className='toast', 2600);
+}
+
+async function api(path, {method='GET', body=null, form=null, auth=true}={}){
+  if(!API_BASE){ return await localApi(path, method, body, form); }
+  const headers = {};
+  if(auth && TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  let opts = {method, headers};
+  if(form){ opts.body = form; }
+  else if(body){ headers['Content-Type']='application/json'; opts.body = JSON.stringify(body); }
+  let res;
+  try{
+    res = await fetch(API_BASE + path, opts);
+  }catch(e){
+    throw new Error('اتصال به سرور برقرار نشد. آدرس API را بررسی کن.');
+  }
+  let data = null;
+  try{ data = await res.json(); }catch(_){}
+  if(!res.ok){
+    throw new Error((data && data.detail) ? data.detail : 'خطا (' + res.status + ')');
+  }
+  return data;
+}
+function mediaUrl(v){
+  if(!v) return '';
+  if(v.startsWith('data:') || v.startsWith('http')) return v;
+  return API_BASE + '/uploads/' + v;
+}
+
+function saveSession(d){
+  TOKEN=d.token; ROLE=d.role; UNAME=d.username;
+  localStorage.setItem('token',TOKEN);
+  localStorage.setItem('role',ROLE);
+  localStorage.setItem('username',UNAME);
+  if(d.user_id!=null) localStorage.setItem('ep_uid', d.user_id);
+}
+function logout(){
+  TOKEN=ROLE=UNAME=null;
+  localStorage.removeItem('token');localStorage.removeItem('role');localStorage.removeItem('username');localStorage.removeItem('ep_uid');
+  render();
+}
+
+/* ====================== حالت آفلاین: بک‌اند داخل مرورگر ====================== */
+const LS_KEY = 'ep_db';
+const OFFLINE_ADMIN = { user: 'admin', pass: 'admin1234' };
+
+function dbInit(){
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(LS_KEY)); }catch(_){}
+  if(d && d.seq) return d;
+  d = { seq:{users:0,topics:0,events:0,registrations:0}, users:[], topics:[], events:[], registrations:[] };
+  const defs = [['dance-practice','تمرین رقص'],['dance-cypher','سایفر رقص'],['dance-practice-cypher','تمرین و سایفر رقص'],
+                ['dance-battle','بتل رقص'],['dance-workshop','ورکشاپ رقص'],['rap-battle','بتل رپ'],
+                ['rap-class','کارگاه رپ'],['rap-workshop','ورکشاپ رپ']];
+  defs.forEach((t,i)=>{ d.topics.push({id:++d.seq.topics, slug:t[0], name:t[1], sort:i}); });
+  localStorage.setItem(LS_KEY, JSON.stringify(d));
+  return d;
+}
+function dbSave(d){ localStorage.setItem(LS_KEY, JSON.stringify(d)); }
+function curUid(){ return parseInt(localStorage.getItem('ep_uid')) || null; }
+function fileToDataURL(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+async function readForm(form){
+  const out={};
+  if(!form) return out;
+  for(const [k,v] of form.entries()){
+    if(typeof File!=='undefined' && v instanceof File){ out[k] = v && v.size ? await fileToDataURL(v) : ''; }
+    else out[k]=v;
+  }
+  return out;
+}
+const err = (m)=>{ throw new Error(m); };
+
+async function localApi(path, method, body, form){
+  const d = dbInit();
+  const [rawPath, qs] = path.split('?');
+  const q = {}; if(qs) qs.split('&').forEach(kv=>{ const [k,v]=kv.split('='); q[k]=decodeURIComponent(v||''); });
+  const seg = rawPath.split('/').filter(Boolean);
+  const uid = curUid();
+  const isAdmin = (ROLE==='admin');
+  const fd = form ? await readForm(form) : null;
+
+  const user = id => d.users.find(u=>u.id===id);
+  const topic = id => d.topics.find(t=>t.id===id);
+  const approvedCount = eid => d.registrations.filter(r=>r.event_id===eid && r.status==='approved' ).length;
+  const serUser = u => ({ id:u.id, username:u.username, phone:u.phone, email:u.email||'', bio:u.bio||'', avatar:u.avatar||'', socials:u.socials||[], created_at:u.created_at });
+  function serEvent(e){
+    const t = topic(e.topic_id);
+    const out = { ...e, ticket_required:!!e.ticket_required, held:!!e.held,
+      topic_name: t?t.name:null, topic_slug: t?t.slug:null, approved_count: approvedCount(e.id) };
+    if(e.created_by){ const h=user(e.created_by); out.host_username = h?h.username:null; }
+    if(uid){ const r=d.registrations.find(x=>x.event_id===e.id && x.user_id===uid); out.my_status = r?r.status:null; }
+    return out;
+  }
+  const P = (a,b)=> seg[0]===a && (b===undefined || seg.length===b);
+
+  // ---------- AUTH ----------
+  if(rawPath==='/auth/register' && method==='POST'){
+    const username=(body.username||'').trim(), phone=(body.phone||'').trim();
+    if(username.length<3) err('نام کاربری باید حداقل ۳ کاراکتر باشد');
+    if((body.password||'').length<4) err('رمز عبور خیلی کوتاه است');
+    if(!phone) err('شماره تلفن لازم است');
+    if(d.users.some(u=>u.username===username)) err('این نام کاربری قبلا گرفته شده');
+    const socials=(body.socials||[]).filter(s=>s&&String(s.url||'').trim()).map(s=>({platform:String(s.platform||'').trim(),url:String(s.url||'').trim()}));
+    const u={ id:++d.seq.users, username, phone, email:(body.email||'').trim(), password:body.password, avatar:'', bio:'', socials, created_at:new Date().toISOString() };
+    d.users.push(u); dbSave(d);
+    return { token:'local-user-'+u.id, role:'user', username, user_id:u.id };
+  }
+  if(rawPath==='/auth/login' && method==='POST'){
+    const u=d.users.find(x=>x.username===(body.username||'').trim());
+    if(!u || u.password!==body.password) err('نام کاربری یا رمز اشتباه است');
+    return { token:'local-user-'+u.id, role:'user', username:u.username, user_id:u.id };
+  }
+  if(rawPath==='/auth/admin/login' && method==='POST'){
+    if((body.username||'').trim()!==OFFLINE_ADMIN.user || body.password!==OFFLINE_ADMIN.pass) err('اطلاعات ادمین اشتباه است');
+    return { token:'local-admin', role:'admin', username:OFFLINE_ADMIN.user };
+  }
+
+  // ---------- TOPICS ----------
+  if(rawPath==='/topics' && method==='GET') return d.topics.slice().sort((a,b)=>a.sort-b.sort||a.id-b.id);
+  if(rawPath==='/topics' && method==='POST'){
+    const name=(body.name||'').trim(); if(!name) err('نام موضوع لازم است');
+    let slug=(body.slug||name).trim().replace(/\s+/g,'-');
+    if(d.topics.some(t=>t.slug===slug)) slug+='-'+Math.random().toString(16).slice(2,6);
+    const t={ id:++d.seq.topics, slug, name, sort:(Math.max(0,...d.topics.map(x=>x.sort))+1) };
+    d.topics.push(t); dbSave(d); return t;
+  }
+  if(seg[0]==='topics' && seg.length===2 && method==='DELETE'){
+    d.topics=d.topics.filter(t=>t.id!==parseInt(seg[1])); dbSave(d); return {ok:true};
+  }
+
+  // ---------- EVENTS ----------
+  if(rawPath==='/events' && method==='GET'){
+    let list=d.events.filter(e=>e.status==='published' && e.approved===1);
+    if(q.topic_id) list=list.filter(e=>e.topic_id===parseInt(q.topic_id));
+    return list.sort((a,b)=>b.id-a.id).map(serEvent);
+  }
+  if(rawPath==='/admin/events' && method==='GET'){
+    return d.events.slice().sort((a,b)=>b.id-a.id).map(serEvent);
+  }
+  if(seg[0]==='events' && seg.length===2 && method==='GET'){
+    const e=d.events.find(x=>x.id===parseInt(seg[1])); if(!e) err('ایونت پیدا نشد'); return serEvent(e);
+  }
+  if(rawPath==='/events' && method==='POST'){
+    const e=mkEvent(d, body, 0, 1); dbSave(d); return serEvent(e);
+  }
+  if(rawPath==='/events/request' && method==='POST'){
+    if(!uid) err('وارد نشده‌اید');
+    if(!(body.title||'').trim()) err('عنوان لازم است');
+    const e=mkEvent(d, body, uid, 0); dbSave(d); return {ok:true, id:e.id, approved:0};
+  }
+  if(seg[0]==='events' && seg.length===2 && method==='PUT'){
+    const e=d.events.find(x=>x.id===parseInt(seg[1])); if(!e) err('ایونت پیدا نشد');
+    Object.assign(e, cleanEvent(body)); dbSave(d); return serEvent(e);
+  }
+  if(seg[0]==='events' && seg.length===2 && method==='DELETE'){
+    const id=parseInt(seg[1]);
+    d.events=d.events.filter(e=>e.id!==id);
+    d.registrations=d.registrations.filter(r=>r.event_id!==id); dbSave(d); return {ok:true};
+  }
+
+  // ثبت‌نام در ایونت
+  if(seg[0]==='events' && seg[2]==='register' && method==='POST'){
+    if(!uid) err('وارد نشده‌اید');
+    const eid=parseInt(seg[1]); const e=d.events.find(x=>x.id===eid);
+    if(!e || e.status!=='published' || e.approved!==1) err('ایونت در دسترس نیست');
+    const ex=d.registrations.find(r=>r.event_id===eid && r.user_id===uid);
+    if(ex && (ex.status==='pending'||ex.status==='approved')) err('قبلا برای این ایونت درخواست داده‌اید');
+    const receipt = fd.receipt || (ex && ex.receipt) || '';
+    if(e.ticket_required && !receipt) err('برای این ایونت بارگذاری فیش واریزی لازم است');
+    if(ex){ ex.status='pending'; ex.receipt=receipt; ex.note=fd.note||''; ex.created_at=new Date().toISOString(); }
+    else d.registrations.push({ id:++d.seq.registrations, event_id:eid, user_id:uid, status:'pending', receipt, note:fd.note||'', attended:0, created_at:new Date().toISOString(), reviewed_at:'' });
+    dbSave(d); return {ok:true, status:'pending'};
+  }
+
+  // ---------- ME ----------
+  if(rawPath==='/me/registrations' && method==='GET'){
+    return d.registrations.filter(r=>r.user_id===uid).sort((a,b)=>b.id-a.id).map(r=>{
+      const e=d.events.find(x=>x.id===r.event_id)||{}; const t=topic(e.topic_id);
+      return {...r, title:e.title, starts_at:e.starts_at, topic_name:t?t.name:''};
+    });
+  }
+  if(rawPath==='/me/hosted' && method==='GET'){
+    return d.events.filter(e=>e.created_by===uid).sort((a,b)=>b.id-a.id).map(e=>{
+      const t=topic(e.topic_id);
+      return { id:e.id, title:e.title, topic_name:t?t.name:null, starts_at:e.starts_at, event_date:e.event_date,
+               approved:e.approved, status:e.status, held:!!e.held, host_score:e.host_score, approved_count:approvedCount(e.id) };
+    });
+  }
+  if(rawPath==='/me/profile' && method==='GET'){ const u=user(uid); if(!u) err('کاربر پیدا نشد'); return serUser(u); }
+  if(rawPath==='/me/profile' && method==='PUT'){
+    const u=user(uid); if(!u) err('کاربر پیدا نشد');
+    if(body.phone!=null) u.phone=(body.phone||'').trim();
+    if(body.email!=null) u.email=(body.email||'').trim();
+    if(body.bio!=null) u.bio=(body.bio||'').trim();
+    if(body.socials!=null) u.socials=(body.socials||[]).filter(s=>s&&String(s.url||'').trim()).map(s=>({platform:String(s.platform||'').trim(),url:String(s.url||'').trim()}));
+    dbSave(d); return serUser(u);
+  }
+  if(rawPath==='/me/avatar' && method==='POST'){
+    const u=user(uid); if(!u) err('کاربر پیدا نشد');
+    if(!fd.avatar) err('عکسی انتخاب نشد'); u.avatar=fd.avatar; dbSave(d); return {avatar:u.avatar};
+  }
+
+  // ---------- ADMIN: USERS ----------
+  if(rawPath==='/admin/users' && method==='GET'){
+    return d.users.slice().sort((a,b)=>b.id-a.id).map(u=>({ ...serUser(u), registrations:d.registrations.filter(r=>r.user_id===u.id).length }));
+  }
+  if(seg[0]==='admin' && seg[1]==='users' && seg.length===3 && method==='PUT'){
+    const u=user(parseInt(seg[2])); if(!u) err('کاربر پیدا نشد');
+    if(body.username!=null && body.username.trim()){
+      if(d.users.some(x=>x.username===body.username.trim() && x.id!==u.id)) err('این نام کاربری قبلا گرفته شده');
+      u.username=body.username.trim();
+    }
+    if(body.phone!=null) u.phone=body.phone.trim();
+    if(body.email!=null) u.email=body.email.trim();
+    if(body.bio!=null) u.bio=body.bio.trim();
+    if(body.socials!=null) u.socials=body.socials;
+    dbSave(d); return serUser(u);
+  }
+  if(seg[0]==='admin' && seg[1]==='users' && seg.length===3 && method==='DELETE'){
+    const id=parseInt(seg[2]);
+    d.users=d.users.filter(u=>u.id!==id);
+    d.registrations=d.registrations.filter(r=>r.user_id!==id); dbSave(d); return {ok:true};
+  }
+
+  // ---------- ADMIN: REGISTRATIONS ----------
+  if(rawPath==='/admin/registrations'.split('?')[0] && seg[0]==='admin' && seg[1]==='registrations' && seg.length===2 && method==='GET'){
+    let regs=d.registrations.slice();
+    if(q.event_id) regs=regs.filter(r=>r.event_id===parseInt(q.event_id));
+    if(q.status) regs=regs.filter(r=>r.status===q.status);
+    regs.sort((a,b)=> (a.status==='pending'?0:1)-(b.status==='pending'?0:1) || b.id-a.id);
+    return regs.map(r=>{ const u=user(r.user_id)||{}; const e=d.events.find(x=>x.id===r.event_id)||{};
+      return {...r, username:u.username, phone:u.phone, avatar:u.avatar||'', event_title:e.title}; });
+  }
+  if(seg[0]==='admin' && seg[1]==='registrations' && seg.length===4 && method==='POST' && (seg[3]==='approve'||seg[3]==='reject')){
+    const r=d.registrations.find(x=>x.id===parseInt(seg[2])); if(!r) err('درخواست پیدا نشد');
+    r.status = seg[3]==='approve'?'approved':'rejected'; r.reviewed_at=new Date().toISOString(); dbSave(d);
+    return {ok:true, status:r.status};
+  }
+  if(seg[0]==='admin' && seg[1]==='registrations' && seg.length===4 && seg[3]==='attendance' && method==='POST'){
+    const r=d.registrations.find(x=>x.id===parseInt(seg[2])); if(!r) err('ثبت‌نام پیدا نشد');
+    const e=d.events.find(x=>x.id===r.event_id);
+    if(body.attended && e && !e.held) err('اول باید برگزاری ایونت را تایید کنی');
+    r.attended = body.attended?1:0; dbSave(d); return {ok:true, attended:body.attended};
+  }
+
+  // ---------- ADMIN: EVENTS extras ----------
+  if(seg[0]==='admin' && seg[1]==='events' && seg[3]==='attendees' && method==='GET'){
+    const eid=parseInt(seg[2]);
+    return d.registrations.filter(r=>r.event_id===eid && r.status==='approved').map(r=>{ const u=user(r.user_id)||{};
+      return {username:u.username, phone:u.phone, status:r.status, created_at:r.created_at, reviewed_at:r.reviewed_at}; });
+  }
+  if(rawPath==='/admin/event-requests' && method==='GET'){
+    return d.events.filter(e=>e.created_by!==0 && e.approved===0).sort((a,b)=>b.id-a.id).map(e=>{
+      const t=topic(e.topic_id); const h=user(e.created_by)||{};
+      return {...e, topic_name:t?t.name:null, host_username:h.username, host_phone:h.phone}; });
+  }
+  if(seg[0]==='admin' && seg[1]==='events' && seg[3]==='approve-request' && method==='POST'){
+    const e=d.events.find(x=>x.id===parseInt(seg[2])); if(e){ e.approved=1; e.status='published'; dbSave(d);} return {ok:true, approved:1};
+  }
+  if(seg[0]==='admin' && seg[1]==='events' && seg[3]==='publish' && method==='POST'){
+    const e=d.events.find(x=>x.id===parseInt(seg[2])); if(!e) err('ایونت پیدا نشد');
+    if(e.approved!==1) err('این ایونت هنوز تایید نشده');
+    e.status = body.published ? 'published' : 'draft'; dbSave(d); return {ok:true, status:e.status};
+  }
+  if(seg[0]==='admin' && seg[1]==='events' && seg[3]==='reject-request' && method==='POST'){
+    d.events=d.events.filter(x=>x.id!==parseInt(seg[2])); dbSave(d); return {ok:true};
+  }
+  if(seg[0]==='admin' && seg[1]==='events' && seg[3]==='verification' && method==='GET'){
+    const e=d.events.find(x=>x.id===parseInt(seg[2])); if(!e) err('ایونت پیدا نشد');
+    const today=new Date().toISOString().slice(0,10);
+    const can_verify = !!e.event_date && today > e.event_date;
+    const h = e.created_by ? user(e.created_by) : null;
+    const attendees=d.registrations.filter(r=>r.event_id===e.id && r.status==='approved').map(r=>{ const u=user(r.user_id)||{};
+      return {id:r.id, attended:r.attended, status:r.status, username:u.username, phone:u.phone, avatar:u.avatar||''}; })
+      .sort((a,b)=>(a.username||'').localeCompare(b.username||''));
+    return { event_id:e.id, title:e.title, event_date:e.event_date, held:!!e.held, host_score:e.host_score,
+             host_username:h?h.username:null, organizers:e.organizers, can_verify, today, attendees };
+  }
+  if(seg[0]==='admin' && seg[1]==='events' && seg[3]==='held' && method==='POST'){
+    const e=d.events.find(x=>x.id===parseInt(seg[2])); if(!e) err('ایونت پیدا نشد');
+    const score=Math.max(0,Math.min(100,parseInt(body.host_score)||0));
+    e.held = body.held?1:0; e.host_score = body.held?score:0;
+    if(!body.held) d.registrations.filter(r=>r.event_id===e.id).forEach(r=>r.attended=0);
+    dbSave(d); return {ok:true, held:body.held, host_score:e.host_score};
+  }
+
+  // ---------- LEADERBOARD ----------
+  if(rawPath==='/leaderboard' && method==='GET'){
+    const attendees=d.users.map(u=>{ const att=d.registrations.filter(r=>r.user_id===u.id && r.status==='approved' && r.attended).length;
+      return {user_id:u.id, username:u.username, avatar:u.avatar||'', points:att, attended:att}; });
+    const hosts=[];
+    d.users.forEach(u=>{
+      const anyHosted=d.events.some(e=>e.created_by===u.id && e.approved===1);
+      if(!anyHosted) return;
+      const heldEvents=d.events.filter(e=>e.created_by===u.id && e.held);
+      const pts=heldEvents.length*5 + heldEvents.reduce((s,e)=>s+(e.host_score||0),0);
+      hosts.push({user_id:u.id, username:u.username, avatar:u.avatar||'', points:pts, held:heldEvents.length});
+    });
+    attendees.sort((a,b)=>b.points-a.points); hosts.sort((a,b)=>b.points-a.points);
+    attendees.forEach((a,i)=>a.rank=i+1); hosts.forEach((h,i)=>h.rank=i+1);
+    return { attendees, hosts, me:{ attendee:attendees.find(a=>a.user_id===uid)||null, host:hosts.find(h=>h.user_id===uid)||null }, rule:{attend:1,host:5} };
+  }
+  if(rawPath==='/health') return {ok:true, mode:'offline'};
+
+  err('این عملیات در حالت آفلاین پشتیبانی نمی‌شود: '+method+' '+rawPath);
+}
+
+function cleanEvent(body){
+  return {
+    title:(body.title||'').trim(), topic_id:body.topic_id||null, description:body.description||'',
+    starts_at:body.starts_at||'', event_date:body.event_date||'', organizers:body.organizers||'',
+    address:body.address||'', ticket_required:!!body.ticket_required, price:parseInt(body.price)||0,
+    bank_account:body.bank_account||'', capacity:parseInt(body.capacity)||0, status:body.status||'published',
+    show_address:!!body.show_address, show_organizers:!!body.show_organizers, show_price:!!body.show_price,
+    show_capacity:!!body.show_capacity, show_attendees:!!body.show_attendees,
+  };
+}
+function mkEvent(d, body, created_by, approved){
+  const e=Object.assign({ id:++d.seq.events, created_by, approved, held:0, host_score:0, created_at:new Date().toISOString() }, cleanEvent(body));
+  if(approved!==1) e.status='draft';   // درخواست‌های تاییدنشده هرگز منتشر نیستند
+  d.events.push(e); return e;
+}
+
+/* ====================== تنظیمات سرور + تم ====================== */
+function openSettings(){
+  $('modalTitle').textContent='تنظیمات';
+  const mixed = (location.protocol==='https:' && API_BASE.startsWith('http://'));
+  $('modalBody').innerHTML = `
+    <div class="small" style="margin-bottom:8px;font-weight:700;color:var(--text)">ظاهر</div>
+    <div class="theme-grid" id="themeGrid">
+      ${THEMES.map(t=>`<div class="theme-card" data-theme="${t.id}" onclick="applyTheme('${t.id}')">
+        <div class="swatch"><span style="background:${t.c[2]}"></span><span style="background:${t.c[0]}"></span><span style="background:${t.c[1]}"></span></div>
+        <div class="nm">${t.name}</div></div>`).join('')}
+    </div>
+    <hr class="sep">
+    <div class="small" style="margin-bottom:8px;font-weight:700;color:var(--text)">حالت ذخیره‌سازی</div>
+    <div class="warn-box" style="background:${API_BASE?'var(--surface2)':'rgba(43,217,163,.10)'};border-color:${API_BASE?'var(--line)':'var(--mint)'};margin-top:0;margin-bottom:10px">
+      ${API_BASE
+        ? 'حالت سرور: داده‌ها روی سرور آنلاین ذخیره می‌شوند (روی همه‌ی دیوایس‌ها).'
+        : '✓ حالت آفلاین فعال است: همه‌چیز داخل همین مرورگر کار می‌کند و ذخیره می‌شود. (فقط روی همین دستگاه/مرورگر)'}
+    </div>
+    <div class="small" style="margin-bottom:6px">آدرس سرور (خالی بذار = حالت آفلاین):</div>
+    <div class="field" style="margin-bottom:8px">
+      <input id="set_api" class="input" dir="ltr" value="${esc(API_BASE)}" placeholder="https://your-backend.example.com">
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="testConnection()">تست اتصال</button>
+      <button class="btn primary sm" onclick="saveServer()">ذخیره</button>
+      <span id="connStatus" class="small"><span class="conn-dot"></span> نامشخص</span>
+    </div>
+    ${mixed ? `<div class="warn-box">⚠️ صفحه روی <b>https</b> باز شده ولی آدرس سرور <b>http</b> است؛ مرورگر این درخواست را بلاک می‌کند. سرور باید <b>https</b> داشته باشد.</div>` : ''}`;
+  $('overlay').classList.add('show');
+  applyTheme(localStorage.getItem('theme')||'neon-night');
+}
+async function testConnection(){
+  const url = ($('set_api').value || '').trim().replace(/\/+$/,'');
+  const st = $('connStatus');
+  if(!url){ st.innerHTML = '<span class="conn-dot ok"></span> حالت آفلاین (روی همین مرورگر)'; return; }
+  st.innerHTML = '<span class="conn-dot"></span> در حال تست…';
+  try{
+    const r = await fetch(url + '/health', {method:'GET'});
+    const d = await r.json();
+    if(d && d.ok){ st.innerHTML = '<span class="conn-dot ok"></span> اتصال برقرار است ✓'; }
+    else { st.innerHTML = '<span class="conn-dot bad"></span> پاسخ غیرمنتظره از سرور'; }
+  }catch(e){
+    st.innerHTML = '<span class="conn-dot bad"></span> وصل نشد — آدرس/روشن‌بودن سرور و CORS را چک کن';
+  }
+}
+function saveServer(){
+  const url = ($('set_api').value || '').trim().replace(/\/+$/,'');
+  API_BASE = url;
+  if(url) localStorage.setItem('apiBase', url);
+  else localStorage.removeItem('apiBase');
+  toast(url ? 'آدرس سرور ذخیره شد' : 'حالت آفلاین فعال شد');
+  render();
+}
+
+/* ====================== صفحه ورود ====================== */
+function setAuthTab(t){
+  ['Login','Register','Admin'].forEach(x=>{
+    $('tab'+x).classList.toggle('on', x.toLowerCase()===t);
+    $('form'+x).classList.toggle('hidden', x.toLowerCase()!==t);
+  });
+}
+async function doLogin(){
+  try{
+    const d = await api('/auth/login',{auth:false,method:'POST',body:{username:$('li_user').value,password:$('li_pass').value}});
+    saveSession(d); render();
+  }catch(e){ toast(e.message,true); }
+}
+async function doRegister(){
+  const email=$('rg_email').value.trim();
+  if(email && !email.includes('@')){ toast('ایمیل معتبر نیست',true); return; }
+  const socials=[];
+  const insta=$('rg_insta').value.trim(), yt=$('rg_yt').value.trim();
+  if(insta) socials.push({platform:'Instagram', url:insta});
+  if(yt) socials.push({platform:'YouTube', url:yt});
+  try{
+    const d = await api('/auth/register',{auth:false,method:'POST',body:{
+      phone:$('rg_phone').value, email, username:$('rg_user').value, password:$('rg_pass').value, socials }});
+    saveSession(d); toast('خوش اومدی!'); render();
+  }catch(e){ toast(e.message,true); }
+}
+async function doAdminLogin(){
+  try{
+    const d = await api('/auth/admin/login',{auth:false,method:'POST',body:{username:$('ad_user').value,password:$('ad_pass').value}});
+    saveSession(d); render();
+  }catch(e){ toast(e.message,true); }
+}
+
+/* ====================== روتر ساده ====================== */
+function render(){
+  $('authView').classList.toggle('hidden', !!TOKEN);
+  $('userView').classList.toggle('hidden', !(TOKEN && ROLE==='user'));
+  $('adminView').classList.toggle('hidden', !(TOKEN && ROLE==='admin'));
+  if(TOKEN && ROLE==='user'){ $('u_name').textContent = UNAME; initUser(); }
+  if(TOKEN && ROLE==='admin'){ $('a_name').textContent = UNAME; initAdmin(); }
+}
+
+/* ====================== اپ کاربر ====================== */
+async function initUser(){
+  await loadTopics();
+  renderTopicsBar();
+  loadEvents();
+  loadMyAvatar();
+}
+async function loadMyAvatar(){
+  try{
+    const p = await api('/me/profile');
+    if(p.avatar){
+      const img=$('u_avatar'); img.src=mediaUrl(p.avatar); img.classList.remove('hidden');
+    }
+  }catch(_){}
+}
+async function loadTopics(){
+  try{ TOPICS = await api('/topics',{auth:false}); }catch(e){ TOPICS=[]; }
+}
+function renderTopicsBar(){
+  const bar = $('topicsBar');
+  let html = `<span class="chip ${ACTIVE_TOPIC===null?'on':''}" onclick="filterTopic(null)">همه</span>`;
+  html += TOPICS.map(t=>`<span class="chip ${ACTIVE_TOPIC===t.id?'on':''}" onclick="filterTopic(${t.id})">${esc(t.name)}</span>`).join('');
+  bar.innerHTML = html;
+}
+function filterTopic(id){ ACTIVE_TOPIC=id; renderTopicsBar(); loadEvents(); }
+
+async function loadEvents(){
+  const grid = $('eventsGrid');
+  grid.innerHTML = '<div class="empty">در حال بارگذاری…</div>';
+  try{
+    const q = ACTIVE_TOPIC ? ('?topic_id='+ACTIVE_TOPIC) : '';
+    ALL_EVENTS = await api('/events'+q);
+    renderEvents();
+  }catch(e){
+    grid.innerHTML = `<div class="empty"><div class="big">🔌</div>${esc(e.message)}<br><button class="btn ghost sm" style="margin-top:12px" onclick="openSettings()">تنظیم آدرس سرور</button></div>`;
+  }
+}
+function renderEvents(){
+  const grid = $('eventsGrid');
+  const term = ($('eventSearch')?.value || '').trim().toLowerCase();
+  let list = ALL_EVENTS;
+  if(term){
+    list = list.filter(e =>
+      (e.title||'').toLowerCase().includes(term) ||
+      (e.topic_name||'').toLowerCase().includes(term) ||
+      (e.description||'').toLowerCase().includes(term));
+  }
+  if(!list.length){ grid.innerHTML = '<div class="empty"><div class="big">🎤</div>'+(term?'چیزی پیدا نشد.':'هنوز ایونتی اینجا نیست.')+'</div>'; return; }
+  grid.innerHTML = list.map(eventCard).join('');
+}
+
+function eventCard(e){
+  let status = '';
+  if(e.my_status==='pending') status = `<div class="status-pill st-pending">درخواست شما در حال بررسی است</div>`;
+  else if(e.my_status==='approved') status = `<div class="status-pill st-approved">✓ حضور شما تایید شد</div>`;
+  else if(e.my_status==='rejected') status = `<div class="status-pill st-rejected">درخواست رد شد — می‌توانی دوباره بفرستی</div>`;
+  else status = `<button class="btn primary sm" style="width:100%" onclick="openEvent(${e.id})">درخواست حضور</button>`;
+
+  const ticket = e.ticket_required
+    ? `<span class="ticket-tag">تیکت لازم${e.show_price&&e.price?` · ${num(e.price)} ت`:''}</span>`
+    : `<span class="free-tag">رایگان</span>`;
+
+  let meta = '';
+  if(e.starts_at) meta += `<div class="ln">🗓 <b>${esc(e.starts_at)}</b></div>`;
+  if(e.show_address && e.address) meta += `<div class="ln">📍 ${esc(e.address)}</div>`;
+  if(e.show_organizers && e.organizers) meta += `<div class="ln">🎙 ${esc(e.organizers)}</div>`;
+
+  let cap = '';
+  if(e.show_capacity){
+    cap = e.capacity
+      ? `<span class="count">👥 ${num(e.approved_count)} از ${num(e.capacity)}</span>`
+      : `<span class="count">👥 ${num(e.approved_count)} نفر ثبت‌نام تاییدشده</span>`;
+  }
+
+  return `<div class="event">
+    <div class="top"><span class="badge">${esc(e.topic_name||'بدون موضوع')}</span>${ticket}</div>
+    <div class="body">
+      <h3>${esc(e.title)}</h3>
+      ${e.description?`<div class="small">${esc(e.description)}</div>`:''}
+      <div class="meta">${meta||''}</div>
+      ${cap}
+    </div>
+    <div class="foot">${status}${e.event_date?`<button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="openReminder(${e.id})">🔔 یادآوری</button>`:''}</div>
+  </div>`;
+}
+
+/* روتر بخش‌های کاربر */
+function setUserSec(s){
+  const map={attend:'Attend',attended:'Attended',host:'Host',hosted:'Hosted',points:'Points'};
+  Object.entries(map).forEach(([k,v])=>{
+    $('usec'+v).classList.toggle('on', k===s);
+    $('u'+v).classList.toggle('hidden', k!==s);
+  });
+  if(s==='attend') loadEvents();
+  if(s==='attended') loadAttended();
+  if(s==='host') fillHostTopics();
+  if(s==='hosted') loadHosted();
+  if(s==='points') loadPoints();
+}
+
+/* ایونت‌های شرکت‌کرده */
+async function loadAttended(){
+  const box=$('uAttended');
+  box.innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  try{
+    const regs = await api('/me/registrations');
+    if(!regs.length){ box.innerHTML='<div class="empty"><div class="big">🎟</div>هنوز در ایونتی ثبت‌نام نکردی.</div>'; return; }
+    const map={pending:['در حال بررسی','st-pending'],approved:['تاییدشده','st-approved'],rejected:['ردشده','st-rejected']};
+    box.innerHTML = regs.map(r=>{
+      const m=map[r.status]||['—',''];
+      const att = (r.status==='approved' && r.attended) ? `<span class="status-pill st-approved">✓ حضور ثبت شد</span>` : '';
+      return `<div class="list-row">
+        <div class="grow"><h4>${esc(r.title)}</h4>
+          <div class="sub">${esc(r.topic_name||'')} ${r.starts_at?'· '+esc(r.starts_at):''}</div></div>
+        ${att}<span class="status-pill ${m[1]}">${m[0]}</span></div>`;
+    }).join('');
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* فرم برگزاری */
+function fillHostTopics(){
+  if(!TOPICS.length){ loadTopics().then(()=>{ $('h_topic').innerHTML = TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join(''); }); }
+  else $('h_topic').innerHTML = TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+}
+async function submitHostRequest(){
+  const payload={
+    title:$('h_title').value, topic_id:parseInt($('h_topic').value)||null,
+    event_date:$('h_date').value, starts_at:$('h_time').value, description:$('h_desc').value,
+    organizers:$('h_org').value, address:$('h_addr').value,
+    capacity:parseInt($('h_cap').value)||0,
+    ticket_required:$('h_ticket').checked, price:parseInt($('h_price').value)||0, bank_account:$('h_bank').value,
+  };
+  if(!payload.title.trim()){ toast('عنوان لازم است',true); return; }
+  try{
+    await api('/events/request',{method:'POST',body:payload});
+    toast('درخواست برگزاری ثبت شد — منتظر تایید ادمین');
+    ['h_title','h_time','h_desc','h_org','h_addr','h_bank'].forEach(i=>$(i).value='');
+    $('h_cap').value='0'; $('h_price').value='0'; $('h_ticket').checked=false; $('hTicketBox').classList.add('hidden');
+    setUserSec('hosted');
+  }catch(e){ toast(e.message,true); }
+}
+
+/* ایونت‌های برگزارشده (ساخته‌شده توسط من) */
+async function loadHosted(){
+  const box=$('uHosted');
+  box.innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  try{
+    const list = await api('/me/hosted');
+    if(!list.length){ box.innerHTML='<div class="empty"><div class="big">🎛</div>هنوز ایونتی نساختی. از تب «برگزاری ایونت» شروع کن.</div>'; return; }
+    box.innerHTML = list.map(e=>{
+      let st, cls;
+      if(e.approved===0){ st='در انتظار تایید ادمین'; cls='st-pending'; }
+      else if(e.approved===-1){ st='رد شد'; cls='st-rejected'; }
+      else if(e.held){ st='برگزار شد ✓ (امتیاز برگزاری: '+num(e.host_score)+')'; cls='st-approved'; }
+      else { st='تاییدشده'; cls='st-approved'; }
+      return `<div class="list-row">
+        <div class="grow"><h4>${esc(e.title)}</h4>
+          <div class="sub">${esc(e.topic_name||'')} ${e.event_date?'· '+esc(e.event_date):''} · ${num(e.approved_count)} شرکت‌کننده‌ی تاییدشده</div></div>
+        <span class="status-pill ${cls}">${st}</span></div>`;
+    }).join('');
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* امتیازها و لیدربورد */
+function boardTable(title, rows, meId, kind){
+  const head = `<div style="font-weight:800;margin:6px 0 10px;font-size:16px">${title}</div>`;
+  if(!rows.length) return head+'<div class="empty" style="padding:24px">هنوز امتیازی ثبت نشده.</div>';
+  const body = rows.map(r=>{
+    const me = r.user_id===meId;
+    const av = r.avatar ? `<img class="avatar" style="width:34px;height:34px;object-fit:cover" src="${mediaUrl(r.avatar)}">`
+                        : `<div class="avatar" style="width:34px;height:34px">${esc((r.username||'?')[0])}</div>`;
+    const medal = r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':('#'+num(r.rank));
+    const extra = kind==='host' ? `${num(r.held)} برگزاری` : `${num(r.attended)} حضور`;
+    return `<div class="reg-row" style="${me?'border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset':''}">
+      <div style="width:34px;text-align:center;font-weight:800">${medal}</div>
+      ${av}
+      <div class="grow"><h4>${esc(r.username)}${me?' <span class="tag live">تو</span>':''}</h4>
+        <div class="sub">${extra}</div></div>
+      <div class="price" style="font-size:18px">${num(r.points)}</div>
+    </div>`;
+  }).join('');
+  return head+body;
+}
+async function loadPoints(){
+  const box=$('uPoints');
+  box.innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  try{
+    const d = await api('/leaderboard');
+    const meId = d.me && (d.me.attendee||d.me.host) ? (d.me.attendee?d.me.attendee.user_id:d.me.host.user_id) : null;
+    let mine='';
+    const myAtt=d.me&&d.me.attendee, myHost=d.me&&d.me.host;
+    if(myAtt||myHost){
+      mine = `<div class="card" style="margin-bottom:16px;background:var(--bg2)">
+        <div class="small" style="margin-bottom:6px">جایگاه تو</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <div>شرکت‌کننده: <b>${myAtt?('#'+num(myAtt.rank)+' · '+num(myAtt.points)+' امتیاز'):'—'}</b></div>
+          <div>برگزارکننده: <b>${myHost?('#'+num(myHost.rank)+' · '+num(myHost.points)+' امتیاز'):'—'}</b></div>
+        </div></div>`;
+    }
+    box.innerHTML = mine +
+      `<div class="small" style="margin-bottom:14px">قانون امتیاز: هر حضورِ تاییدشده ۱ امتیاز · هر برگزاریِ انجام‌شده ۵ امتیاز (+ امتیاز دستی ادمین).</div>
+       <div class="row" style="align-items:start">
+         <div>${boardTable('🏆 رتبه‌بندی شرکت‌کننده‌ها', d.attendees, meId, 'attend')}</div>
+         <div>${boardTable('🎤 رتبه‌بندی برگزارکننده‌ها', d.hosts, meId, 'host')}</div>
+       </div>`;
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* درخواست حضور */
+let CURRENT_EVENT = null;
+async function openEvent(id){
+  try{
+    CURRENT_EVENT = await api('/events/'+id);
+  }catch(e){ toast(e.message,true); return; }
+  const e = CURRENT_EVENT;
+  $('modalTitle').textContent = e.title;
+  let html = `<div class="meta" style="margin-bottom:14px">`;
+  if(e.starts_at) html += `<div class="ln">🗓 <b>${esc(e.starts_at)}</b></div>`;
+  if(e.show_address && e.address) html += `<div class="ln">📍 ${esc(e.address)}</div>`;
+  if(e.show_organizers && e.organizers) html += `<div class="ln">🎙 ${esc(e.organizers)}</div>`;
+  html += `</div>`;
+  if(e.description) html += `<p class="small">${esc(e.description)}</p>`;
+
+  if(e.ticket_required){
+    html += `<div class="card" style="background:var(--bg2);margin:14px 0">
+      <div class="small" style="margin-bottom:6px">برای حضور باید مبلغ زیر را واریز کنی و فیش را بارگذاری کنی:</div>
+      ${e.show_price?`<div class="price" style="font-size:18px">${num(e.price)} تومان</div>`:''}
+      <div class="small" style="margin-top:8px">شماره حساب/کارت:</div>
+      <div style="font-weight:700;letter-spacing:1px;direction:ltr;text-align:right">${esc(e.bank_account||'—')}</div>
+    </div>
+    <div class="field"><label>بارگذاری فیش واریزی (عکس یا PDF)</label>
+      <input id="reg_receipt" type="file" accept="image/*,.pdf" class="input"></div>`;
+  }
+  html += `<div class="field"><label>توضیح (اختیاری)</label><textarea id="reg_note" class="textarea" placeholder="اگر حرفی داری بنویس…"></textarea></div>
+    <button class="btn primary" style="width:100%" id="regSubmit" onclick="submitRegistration()">ثبت درخواست حضور</button>`;
+  $('modalBody').innerHTML = html;
+  $('overlay').classList.add('show');
+}
+async function submitRegistration(){
+  const e = CURRENT_EVENT;
+  const fd = new FormData();
+  fd.append('note', $('reg_note').value || '');
+  const fileEl = $('reg_receipt');
+  if(fileEl && fileEl.files[0]) fd.append('receipt', fileEl.files[0]);
+  if(e.ticket_required && (!fileEl || !fileEl.files[0])){ toast('بارگذاری فیش لازم است',true); return; }
+  $('regSubmit').disabled = true;
+  try{
+    await api('/events/'+e.id+'/register',{method:'POST',form:fd});
+    closeModal(); toast('درخواست ثبت شد، منتظر تایید ادمین باش.'); loadEvents();
+  }catch(err){ toast(err.message,true); $('regSubmit').disabled=false; }
+}
+
+async function showMyRegs(){
+  $('modalTitle').textContent = 'ثبت‌نام‌های من';
+  $('modalBody').innerHTML = '<div class="empty">در حال بارگذاری…</div>';
+  $('overlay').classList.add('show');
+  try{
+    const regs = await api('/me/registrations');
+    if(!regs.length){ $('modalBody').innerHTML='<div class="empty">هنوز در ایونتی ثبت‌نام نکردی.</div>'; return; }
+    const map = {pending:['در حال بررسی','st-pending'],approved:['تاییدشده','st-approved'],rejected:['ردشده','st-rejected']};
+    $('modalBody').innerHTML = regs.map(r=>{
+      const m = map[r.status]||['—',''];
+      return `<div class="list-row">
+        <div class="grow"><h4>${esc(r.title)}</h4>
+        <div class="sub">${esc(r.topic_name||'')} ${r.starts_at?'· '+esc(r.starts_at):''}</div></div>
+        <span class="status-pill ${m[1]}">${m[0]}</span></div>`;
+    }).join('');
+  }catch(e){ $('modalBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+function closeModal(){ $('overlay').classList.remove('show'); }
+
+/* ====================== پنل ادمین ====================== */
+async function initAdmin(){
+  await loadTopics();
+  fillTopicSelect();
+  setAdminSec('events');
+}
+function setAdminSec(s){
+  const map={events:'Events',new:'New',reg:'Reg',eventreq:'EventReq',users:'Users',topics:'Topics'};
+  Object.entries(map).forEach(([k,v])=>{
+    $('sec'+v).classList.toggle('on', k===s);
+    $('admin'+v).classList.toggle('hidden', k!==s);
+  });
+  if(s==='events') loadAdminEvents();
+  if(s==='reg'){ fillRegFilter(); loadRegistrations(); }
+  if(s==='eventreq') loadEventRequests();
+  if(s==='users') loadAdminUsers();
+  if(s==='topics') loadTopicsAdmin();
+  if(s==='new'){ fillTopicSelect(); }
+}
+
+function fillTopicSelect(){
+  $('ev_topic').innerHTML = TOPICS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+}
+
+async function loadAdminEvents(){
+  const box = $('adminEvents');
+  box.innerHTML = '<div class="empty">در حال بارگذاری…</div>';
+  try{
+    const events = await api('/admin/events');
+    if(!events.length){ box.innerHTML='<div class="empty"><div class="big">📋</div>هنوز ایونتی نساختی. از تب «ایونت جدید» شروع کن.</div>'; return; }
+    box.innerHTML = events.map(e=>{
+      const badge = e.approved===0
+        ? '<span class="tag draft">⏳ در انتظار تایید</span>'
+        : (e.status==='published' ? '<span class="tag live">منتشر</span>' : '<span class="tag draft">پیش‌نویس (منتشر نشده)</span>');
+      const pubBtn = e.approved===0
+        ? `<button class="btn primary sm" onclick="approveEvent(${e.id})">✅ تایید و انتشار</button>`
+        : (e.status==='published'
+            ? `<button class="btn ghost sm" onclick="togglePublish(${e.id},false)">لغو انتشار</button>`
+            : `<button class="btn primary sm" onclick="togglePublish(${e.id},true)">📣 انتشار</button>`);
+      const host = e.created_by ? (' · میزبان: '+esc(e.host_username||'کاربر')) : '';
+      return `
+      <div class="list-row">
+        <div class="grow">
+          <h4>${esc(e.title)} ${badge}</h4>
+          <div class="sub">${esc(e.topic_name||'بدون موضوع')} · ${e.event_date?esc(e.event_date):(e.starts_at?esc(e.starts_at):'بدون زمان')} · ${e.ticket_required?('تیکت '+num(e.price)+'ت'):'رایگان'}${host}</div>
+          <div class="count" style="margin-top:6px">👥 ${num(e.approved_count)}${e.capacity?(' از '+num(e.capacity)):''} تاییدشده</div>
+        </div>
+        ${pubBtn}
+        <button class="btn ghost sm" onclick="openAdminEvent(${e.id})">جزئیات و درخواست‌ها</button>
+        <button class="btn accent sm" onclick="openVerification(${e.id})">تأیید حضور</button>
+        <button class="btn ghost sm" onclick="viewAttendees(${e.id},'${esc(e.title)}')">لیست افراد</button>
+        <button class="btn ghost sm" onclick="editEvent(${e.id})">ویرایش</button>
+        <button class="btn danger sm" onclick="deleteEvent(${e.id})">حذف</button>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+function resetEventForm(){
+  ['ev_title','ev_time','ev_date','ev_desc','ev_org','ev_addr','ev_bank'].forEach(i=>$(i).value='');
+  $('ev_id').value=''; $('ev_cap').value='0'; $('ev_price').value='0';
+  $('ev_status').value='draft'; $('ev_ticket').checked=false; toggleTicket();
+  ['ev_sAddr','ev_sOrg','ev_sPrice','ev_sCap'].forEach(i=>$(i).checked=true);
+  $('ev_sAtt').checked=false;
+  $('formEventTitle').textContent='ساخت ایونت جدید';
+  $('saveEvBtn').textContent='ذخیره ایونت';
+}
+function toggleTicket(){ $('ticketBox').classList.toggle('hidden', !$('ev_ticket').checked); }
+
+async function editEvent(id){
+  try{
+    const e = await api('/events/'+id);
+    setAdminSec('new');
+    $('ev_id').value=e.id; $('ev_title').value=e.title; $('ev_topic').value=e.topic_id||'';
+    $('ev_time').value=e.starts_at||''; $('ev_date').value=e.event_date||''; $('ev_desc').value=e.description||'';
+    $('ev_org').value=e.organizers||''; $('ev_addr').value=e.address||'';
+    $('ev_cap').value=e.capacity||0; $('ev_status').value=e.status;
+    $('ev_ticket').checked=!!e.ticket_required; toggleTicket();
+    $('ev_price').value=e.price||0; $('ev_bank').value=e.bank_account||'';
+    $('ev_sAddr').checked=e.show_address; $('ev_sOrg').checked=e.show_organizers;
+    $('ev_sPrice').checked=e.show_price; $('ev_sCap').checked=e.show_capacity; $('ev_sAtt').checked=e.show_attendees;
+    $('formEventTitle').textContent='ویرایش ایونت';
+    $('saveEvBtn').textContent='ذخیره تغییرات';
+  }catch(e){ toast(e.message,true); }
+}
+
+async function saveEvent(){
+  const payload = {
+    title:$('ev_title').value, topic_id:parseInt($('ev_topic').value)||null,
+    description:$('ev_desc').value, starts_at:$('ev_time').value, event_date:$('ev_date').value,
+    organizers:$('ev_org').value, address:$('ev_addr').value,
+    ticket_required:$('ev_ticket').checked, price:parseInt($('ev_price').value)||0,
+    bank_account:$('ev_bank').value, capacity:parseInt($('ev_cap').value)||0,
+    status:$('ev_status').value,
+    show_address:$('ev_sAddr').checked, show_organizers:$('ev_sOrg').checked,
+    show_price:$('ev_sPrice').checked, show_capacity:$('ev_sCap').checked, show_attendees:$('ev_sAtt').checked,
+  };
+  if(!payload.title.trim()){ toast('عنوان لازم است',true); return; }
+  const id = $('ev_id').value;
+  try{
+    if(id) await api('/events/'+id,{method:'PUT',body:payload});
+    else   await api('/events',{method:'POST',body:payload});
+    toast('ذخیره شد'); resetEventForm(); setAdminSec('events');
+  }catch(e){ toast(e.message,true); }
+}
+
+async function deleteEvent(id){
+  if(!confirm('این ایونت و همه‌ی درخواست‌هایش حذف شود؟')) return;
+  try{ await api('/events/'+id,{method:'DELETE'}); toast('حذف شد'); loadAdminEvents(); }
+  catch(e){ toast(e.message,true); }
+}
+async function approveEvent(id){
+  try{ await api('/admin/events/'+id+'/approve-request',{method:'POST'}); toast('تایید و منتشر شد'); loadAdminEvents(); }
+  catch(e){ toast(e.message,true); }
+}
+async function togglePublish(id, pub){
+  try{ await api('/admin/events/'+id+'/publish',{method:'POST',body:{published:pub}}); toast(pub?'منتشر شد ✓':'از انتشار خارج شد'); loadAdminEvents(); }
+  catch(e){ toast(e.message,true); }
+}
+
+async function viewAttendees(id,title){
+  $('modalTitle').textContent='شرکت‌کننده‌های: '+title;
+  $('modalBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  $('overlay').classList.add('show');
+  try{
+    const list = await api('/admin/events/'+id+'/attendees');
+    if(!list.length){ $('modalBody').innerHTML='<div class="empty">هنوز کسی تایید نشده.</div>'; return; }
+    $('modalBody').innerHTML = list.map((a,i)=>`<div class="list-row">
+      <div class="avatar">${i+1}</div>
+      <div class="grow"><h4>${esc(a.username)}</h4><div class="sub" style="direction:ltr;text-align:right">${esc(a.phone)}</div></div>
+    </div>`).join('');
+  }catch(e){ $('modalBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* بررسی درخواست‌ها */
+async function fillRegFilter(){
+  try{
+    const events = await api('/admin/events');
+    $('regFilter').innerHTML = '<option value="">همه ایونت‌ها</option>' +
+      events.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join('');
+  }catch(_){}
+}
+function regRowHtml(r, showEvent){
+  const map={pending:['در انتظار','st-pending'],approved:['تاییدشده','st-approved'],rejected:['ردشده','st-rejected']};
+  const m=map[r.status]||['—',''];
+  const receipt = r.receipt
+    ? `<img src="${mediaUrl(r.receipt)}" class="receipt-thumb" onclick="window.open('${mediaUrl(r.receipt)}','_blank')" onerror="this.outerHTML='<a class=\\'small\\' href=${mediaUrl(r.receipt)} target=_blank>دیدن فیش</a>'">`
+    : '<span class="small">بدون فیش</span>';
+  const av = r.avatar
+    ? `<img class="avatar" style="object-fit:cover" src="${mediaUrl(r.avatar)}">`
+    : `<div class="avatar">${esc((r.username||'?')[0])}</div>`;
+  const sub = showEvent ? esc(r.event_title) : ('وضعیت: '+m[0]);
+  return `<div class="reg-row">
+    ${av}
+    <div class="grow"><h4>${esc(r.username)}</h4>
+      <div class="sub" style="direction:ltr;text-align:right">${esc(r.phone)}</div>
+      <div class="sub">${sub}${r.note?(' · «'+esc(r.note)+'»'):''}</div>
+    </div>
+    ${receipt}
+    <span class="status-pill ${m[1]}">${m[0]}</span>
+    <button class="btn ${r.status==='approved'?'primary':'ghost'} sm" onclick="reviewReg(${r.id},'approve')">تایید</button>
+    <button class="btn ${r.status==='rejected'?'danger':'ghost'} sm" onclick="reviewReg(${r.id},'reject')">رد</button>
+  </div>`;
+}
+
+async function loadRegistrations(){
+  const box=$('regList');
+  box.innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  const ev = $('regFilter').value;
+  try{
+    const regs = await api('/admin/registrations'+(ev?('?event_id='+ev):''));
+    if(!regs.length){ box.innerHTML='<div class="empty"><div class="big">✅</div>درخواستی برای بررسی نیست.</div>'; return; }
+    box.innerHTML = regs.map(r=>regRowHtml(r,true)).join('');
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+let CURRENT_ADMIN_EVENT = null;
+async function reviewReg(id,action){
+  try{
+    await api('/admin/registrations/'+id+'/'+action,{method:'POST'});
+    toast(action==='approve'?'تایید شد':'رد شد');
+    if(CURRENT_ADMIN_EVENT && $('overlay').classList.contains('show')) openAdminEvent(CURRENT_ADMIN_EVENT);
+    if(!$('adminReg').classList.contains('hidden')) loadRegistrations();
+    if(!$('adminEvents').classList.contains('hidden')) loadAdminEvents();
+  }catch(e){ toast(e.message,true); }
+}
+
+/* نمای کامل یک ایونت + همه‌ی درخواست‌ها */
+async function openAdminEvent(id){
+  CURRENT_ADMIN_EVENT = id;
+  $('modalTitle').textContent='جزئیات ایونت';
+  $('modalBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  $('overlay').classList.add('show');
+  try{
+    const [e, regs] = await Promise.all([ api('/events/'+id), api('/admin/registrations?event_id='+id) ]);
+    const c = {pending:0,approved:0,rejected:0};
+    regs.forEach(r=>c[r.status]=(c[r.status]||0)+1);
+    let info = `<div class="card" style="background:var(--bg2);margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <span class="badge">${esc(e.topic_name||'بدون موضوع')}</span>
+        <span class="tag ${e.status==='published'?'live':'draft'}">${e.status==='published'?'منتشر':'پیش‌نویس'}</span>
+      </div>
+      <div class="meta">`;
+    if(e.starts_at) info+=`<div class="ln">🗓 <b>${esc(e.starts_at)}</b></div>`;
+    if(e.address) info+=`<div class="ln">📍 ${esc(e.address)}</div>`;
+    if(e.organizers) info+=`<div class="ln">🎙 ${esc(e.organizers)}</div>`;
+    info+=`<div class="ln">🎟 ${e.ticket_required?('تیکت — '+num(e.price)+' تومان · حساب: '+esc(e.bank_account||'—')):'رایگان'}</div>`;
+    info+=`<div class="ln">👥 ظرفیت: ${e.capacity?num(e.capacity):'نامحدود'} · تاییدشده: ${num(e.approved_count)}</div>`;
+    info+=`</div>${e.description?('<p class="small" style="margin-top:8px">'+esc(e.description)+'</p>'):''}
+      <button class="btn ghost sm" style="margin-top:10px" onclick="closeModal();editEvent(${id})">ویرایش این ایونت</button>
+    </div>`;
+    let body = info + `<div class="small" style="margin:6px 0 10px">درخواست‌ها — در انتظار: ${num(c.pending)} · تایید: ${num(c.approved)} · رد: ${num(c.rejected)}</div>`;
+    body += regs.length ? regs.map(r=>regRowHtml(r,false)).join('') : '<div class="empty">هنوز کسی درخواست نداده.</div>';
+    $('modalBody').innerHTML = body;
+  }catch(e){ $('modalBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* ====================== پروفایل کاربر ====================== */
+function socialRowHtml(p='',u=''){
+  return `<div class="row social-row" style="grid-template-columns:1fr 1.6fr auto;gap:8px;align-items:center;margin-bottom:8px">
+    <input class="input s-plat" placeholder="پلتفرم" value="${esc(p)}">
+    <input class="input s-url" placeholder="لینک یا آیدی" value="${esc(u)}" dir="ltr">
+    <button class="btn danger sm" onclick="this.closest('.social-row').remove()">×</button>
+  </div>`;
+}
+function splitSocials(socials){
+  let insta='', yt=''; const others=[];
+  (socials||[]).forEach(s=>{
+    const p=(s.platform||'').toLowerCase();
+    if(p==='instagram' && !insta) insta=s.url;
+    else if(p==='youtube' && !yt) yt=s.url;
+    else others.push(s);
+  });
+  return {insta, yt, others};
+}
+function mergeSocials(instaId, ytId){
+  const out=[];
+  const insta=($(instaId).value||'').trim(); if(insta) out.push({platform:'Instagram', url:insta});
+  const yt=($(ytId).value||'').trim(); if(yt) out.push({platform:'YouTube', url:yt});
+  [...document.querySelectorAll('#socialRows .social-row')].forEach(r=>{
+    const u=(r.querySelector('.s-url').value||'').trim();
+    if(u) out.push({platform:(r.querySelector('.s-plat').value||'').trim(), url:u});
+  });
+  return out;
+}
+async function openProfile(){
+  $('modalTitle').textContent='پروفایل من';
+  $('modalBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  $('overlay').classList.add('show');
+  try{
+    const p = await api('/me/profile');
+    const sp = splitSocials(p.socials);
+    const avatarSrc = p.avatar ? (mediaUrl(p.avatar)) : '';
+    $('modalBody').innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <img id="avatarPreview" src="${avatarSrc}" alt=""
+             style="width:78px;height:78px;border-radius:18px;object-fit:cover;border:1px solid var(--line);background:var(--bg2)"
+             onerror="this.style.opacity=.3">
+        <div>
+          <div style="font-weight:800;font-size:18px">${esc(p.username)}</div>
+          <label class="btn ghost sm" style="margin-top:6px;display:inline-block">
+            تغییر عکس<input type="file" accept="image/*" hidden onchange="uploadAvatar(this)">
+          </label>
+        </div>
+      </div>
+      <div class="field"><label>شماره تلفن</label><input id="pf_phone" class="input" value="${esc(p.phone)}" dir="ltr"></div>
+      <div class="field"><label>ایمیل</label><input id="pf_email" class="input" type="email" dir="ltr" value="${esc(p.email||'')}"></div>
+      <div class="field"><label>بیوگرافی</label><textarea id="pf_bio" class="textarea" placeholder="یه چیزی درباره‌ی خودت بنویس…">${esc(p.bio)}</textarea></div>
+      <div class="row">
+        <div class="field"><label>اینستاگرام (اختیاری)</label><input id="pf_insta" class="input" dir="ltr" placeholder="@username یا لینک" value="${esc(sp.insta)}"></div>
+        <div class="field"><label>یوتیوب (اختیاری)</label><input id="pf_yt" class="input" dir="ltr" placeholder="لینک کانال" value="${esc(sp.yt)}"></div>
+      </div>
+      <div class="field"><label>پلتفرم‌های دیگر</label><div id="socialRows"></div>
+        <button class="btn ghost sm" onclick="document.getElementById('socialRows').insertAdjacentHTML('beforeend', socialRowHtml())">+ افزودن پلتفرم</button>
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveProfile()">ذخیره پروفایل</button>`;
+    const rows = (sp.others&&sp.others.length) ? sp.others : [{platform:'',url:''}];
+    $('socialRows').innerHTML = rows.map(s=>socialRowHtml(s.platform,s.url)).join('');
+  }catch(e){ $('modalBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+async function uploadAvatar(input){
+  if(!input.files[0]) return;
+  const fd = new FormData(); fd.append('avatar', input.files[0]);
+  try{ const d = await api('/me/avatar',{method:'POST',form:fd});
+    $('avatarPreview').src = mediaUrl(d.avatar); $('avatarPreview').style.opacity=1;
+    toast('عکس آپدیت شد'); }
+  catch(e){ toast(e.message,true); }
+}
+function collectSocials(){
+  return [...document.querySelectorAll('#socialRows .social-row')]
+    .map(r=>({platform:r.querySelector('.s-plat').value, url:r.querySelector('.s-url').value}))
+    .filter(x=>x.url.trim());
+}
+async function saveProfile(){
+  try{
+    await api('/me/profile',{method:'PUT',body:{
+      phone:$('pf_phone').value, email:$('pf_email').value, bio:$('pf_bio').value,
+      socials:mergeSocials('pf_insta','pf_yt') }});
+    toast('ذخیره شد'); closeModal();
+  }catch(e){ toast(e.message,true); }
+}
+
+/* ====================== ادمین: کاربرها ====================== */
+let ADMIN_USERS = [];
+async function loadAdminUsers(){
+  const box=$('adminUsers');
+  box.innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  try{
+    ADMIN_USERS = await api('/admin/users');
+    if(!ADMIN_USERS.length){ box.innerHTML='<div class="empty"><div class="big">🧑‍🤝‍🧑</div>هنوز کاربری ثبت‌نام نکرده.</div>'; return; }
+    box.innerHTML = ADMIN_USERS.map(u=>{
+      const av = u.avatar
+        ? `<img class="avatar" style="object-fit:cover" src="${mediaUrl(u.avatar)}">`
+        : `<div class="avatar">${esc((u.username||'?')[0])}</div>`;
+      return `<div class="reg-row">
+        ${av}
+        <div class="grow"><h4>${esc(u.username)}</h4>
+          <div class="sub" style="direction:ltr;text-align:right">${esc(u.phone)}${u.email?(' · '+esc(u.email)):''}</div>
+          <div class="sub">${u.bio?esc(u.bio):'بدون بیو'} · ${num(u.registrations)} ثبت‌نام</div>
+          <div>${socialLinks(u.socials)}</div>
+        </div>
+        <button class="btn ghost sm" onclick="editUser(${u.id})">مشاهده/ویرایش</button>
+        <button class="btn danger sm" onclick="deleteUser(${u.id})">حذف</button>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+function editUser(id){
+  const u = ADMIN_USERS.find(x=>x.id===id); if(!u) return;
+  const sp = splitSocials(u.socials);
+  $('modalTitle').textContent='کاربر: '+u.username;
+  const avatarSrc = u.avatar ? (mediaUrl(u.avatar)) : '';
+  $('modalBody').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <img src="${avatarSrc}" style="width:64px;height:64px;border-radius:16px;object-fit:cover;border:1px solid var(--line);background:var(--bg2)" onerror="this.style.opacity=.3">
+      <div class="small">عضویت از ${esc((u.created_at||'').slice(0,10))}</div>
+    </div>
+    <div class="field"><label>نام کاربری</label><input id="au_user" class="input" value="${esc(u.username)}"></div>
+    <div class="field"><label>شماره تلفن</label><input id="au_phone" class="input" value="${esc(u.phone)}" dir="ltr"></div>
+    <div class="field"><label>ایمیل</label><input id="au_email" class="input" type="email" dir="ltr" value="${esc(u.email||'')}"></div>
+    <div class="field"><label>بیوگرافی</label><textarea id="au_bio" class="textarea">${esc(u.bio)}</textarea></div>
+    <div class="row">
+      <div class="field"><label>اینستاگرام</label><input id="pf_insta" class="input" dir="ltr" value="${esc(sp.insta)}"></div>
+      <div class="field"><label>یوتیوب</label><input id="pf_yt" class="input" dir="ltr" value="${esc(sp.yt)}"></div>
+    </div>
+    <div class="field"><label>پلتفرم‌های دیگر</label><div id="socialRows"></div>
+      <button class="btn ghost sm" onclick="document.getElementById('socialRows').insertAdjacentHTML('beforeend', socialRowHtml())">+ افزودن پلتفرم</button>
+    </div>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="saveUser(${u.id})">ذخیره تغییرات</button>`;
+  const rows = (sp.others&&sp.others.length) ? sp.others : [{platform:'',url:''}];
+  $('socialRows').innerHTML = rows.map(s=>socialRowHtml(s.platform,s.url)).join('');
+  $('overlay').classList.add('show');
+}
+async function saveUser(id){
+  try{
+    await api('/admin/users/'+id,{method:'PUT',body:{
+      username:$('au_user').value, phone:$('au_phone').value, email:$('au_email').value,
+      bio:$('au_bio').value, socials:mergeSocials('pf_insta','pf_yt') }});
+    toast('ذخیره شد'); closeModal(); loadAdminUsers();
+  }catch(e){ toast(e.message,true); }
+}
+async function deleteUser(id){
+  if(!confirm('این کاربر و همه‌ی ثبت‌نام‌هایش حذف شود؟')) return;
+  try{ await api('/admin/users/'+id,{method:'DELETE'}); toast('حذف شد'); loadAdminUsers(); }
+  catch(e){ toast(e.message,true); }
+}
+
+/* ====================== ادمین: درخواست‌های برگزاری ====================== */
+async function loadEventRequests(){
+  const box=$('adminEventReq');
+  box.innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  try{
+    const reqs = await api('/admin/event-requests');
+    if(!reqs.length){ box.innerHTML='<div class="empty"><div class="big">📨</div>درخواست برگزاری جدیدی نیست.</div>'; return; }
+    box.innerHTML = reqs.map(r=>`<div class="reg-row">
+      <div class="grow"><h4>${esc(r.title)}</h4>
+        <div class="sub">برگزارکننده: ${esc(r.host_username||'?')} (${esc(r.host_phone||'')})</div>
+        <div class="sub">${esc(r.topic_name||'بدون موضوع')} ${r.event_date?'· '+esc(r.event_date):''} ${r.starts_at?'· '+esc(r.starts_at):''}</div>
+        ${r.description?`<div class="sub">${esc(r.description)}</div>`:''}
+        ${r.address?`<div class="sub">📍 ${esc(r.address)}</div>`:''}
+      </div>
+      <button class="btn primary sm" onclick="approveEventReq(${r.id})">✅ تایید و انتشار</button>
+      <button class="btn danger sm" onclick="rejectEventReq(${r.id})">رد</button>
+    </div>`).join('');
+  }catch(e){ box.innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+async function approveEventReq(id){
+  try{ await api('/admin/events/'+id+'/approve-request',{method:'POST'}); toast('ایونت تایید و منتشر شد'); loadEventRequests(); }
+  catch(e){ toast(e.message,true); }
+}
+async function rejectEventReq(id){
+  if(!confirm('این درخواست برگزاری حذف شود؟')) return;
+  try{ await api('/admin/events/'+id+'/reject-request',{method:'POST'}); toast('رد شد'); loadEventRequests(); }
+  catch(e){ toast(e.message,true); }
+}
+
+/* ====================== ادمین: تأیید حضور بعد از برگزاری ====================== */
+let VERIFY_EVENT = null;
+async function openVerification(id){
+  VERIFY_EVENT = id;
+  $('modalTitle').textContent='تأیید حضور';
+  $('modalBody').innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  $('overlay').classList.add('show');
+  await renderVerification();
+}
+async function renderVerification(){
+  try{
+    const v = await api('/admin/events/'+VERIFY_EVENT+'/verification');
+    const hostLine = v.host_username
+      ? `برگزارکننده: <b>${esc(v.host_username)}</b>`
+      : `برگزارکننده: <b>${esc(v.organizers||'ادمین/نامشخص')}</b> (کاربر ثبت‌شده نیست؛ امتیاز برگزاری ثبت نمی‌شود)`;
+    let html = `<div class="card" style="background:var(--bg2);margin-bottom:14px">
+      <div style="font-weight:800;margin-bottom:4px">${esc(v.title)}</div>
+      <div class="small">تاریخ: ${v.event_date?esc(v.event_date):'تعیین نشده'} · ${hostLine}</div>`;
+    if(!v.can_verify){
+      html += `<div class="warn-box" style="background:rgba(255,210,63,.10);border-color:var(--primary)">
+        تأیید حضور از <b>روزِ بعدِ</b> تاریخ ایونت فعال می‌شود.${v.event_date?'':' (اول برای این ایونت تاریخ ثبت کن.)'}
+      </div></div>`;
+      $('modalBody').innerHTML = html;
+      return;
+    }
+    // برگزاری
+    html += `<hr class="sep" style="margin:12px 0">
+      <label class="toggle" style="margin-bottom:10px"><input type="checkbox" id="vf_held" ${v.held?'checked':''} onchange="onHeldToggle()"> ✅ این ایونت واقعاً برگزار شد</label>
+      <div id="vf_scoreBox" class="${v.held?'':'hidden'}">
+        <div class="field"><label>امتیاز دستی برگزارکننده (۰ تا ۱۰۰)</label>
+          <input id="vf_score" type="number" min="0" max="100" class="input" value="${num0(v.host_score)}"></div>
+        <button class="btn primary sm" onclick="saveHeld()">ذخیره برگزاری و امتیاز</button>
+      </div>
+      ${v.held?'':'<button class="btn primary sm" onclick="saveHeld()">ذخیره وضعیت</button>'}
+    </div>`;
+    // لیست افراد
+    html += `<div class="small" style="margin-bottom:10px">جلوی هر نفر تیک بزن که واقعاً آمده یا نه:</div>`;
+    if(!v.attendees.length){ html += '<div class="empty">کسی برای این ایونت تایید نشده.</div>'; }
+    else {
+      html += v.attendees.map(a=>{
+        const av = a.avatar ? `<img class="avatar" style="object-fit:cover" src="${mediaUrl(a.avatar)}">`
+                            : `<div class="avatar">${esc((a.username||'?')[0])}</div>`;
+        return `<div class="reg-row">
+          ${av}
+          <div class="grow"><h4>${esc(a.username)}</h4><div class="sub" style="direction:ltr;text-align:right">${esc(a.phone)}</div></div>
+          <label class="toggle ${v.held?'':'hidden'}" data-att>
+            <input type="checkbox" ${a.attended?'checked':''} ${v.held?'':'disabled'} onchange="setAttendance(${a.id}, this.checked)"> آمد
+          </label>
+          ${v.held?'':'<span class="small">برگزاری تایید نشده</span>'}
+        </div>`;
+      }).join('');
+    }
+    $('modalBody').innerHTML = html;
+  }catch(e){ $('modalBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+function onHeldToggle(){ $('vf_scoreBox').classList.toggle('hidden', !$('vf_held').checked); }
+async function saveHeld(){
+  const held = $('vf_held').checked;
+  const score = held ? (parseInt($('vf_score')?.value)||0) : 0;
+  try{
+    await api('/admin/events/'+VERIFY_EVENT+'/held',{method:'POST',body:{held, host_score:score}});
+    toast(held?'برگزاری ثبت شد':'برگزاری لغو شد — تیک‌های حضور خاموش شدند');
+    renderVerification();
+    if(!$('adminEvents').classList.contains('hidden')) loadAdminEvents();
+  }catch(e){ toast(e.message,true); }
+}
+async function setAttendance(regId, attended){
+  try{ await api('/admin/registrations/'+regId+'/attendance',{method:'POST',body:{attended}}); }
+  catch(e){ toast(e.message,true); renderVerification(); }
+}
+
+/* موضوع‌ها */
+async function loadTopicsAdmin(){
+  await loadTopics();
+  $('topicsList').innerHTML = TOPICS.map(t=>`<div class="list-row">
+    <div class="grow"><h4>${esc(t.name)}</h4><div class="sub">${esc(t.slug)}</div></div>
+    <button class="btn danger sm" onclick="delTopic(${t.id})">حذف</button></div>`).join('');
+}
+async function addTopic(){
+  const name=$('newTopic').value.trim();
+  if(!name){ toast('نام موضوع را بنویس',true); return; }
+  try{ await api('/topics',{method:'POST',body:{name}}); $('newTopic').value='';
+    toast('اضافه شد'); await loadTopics(); fillTopicSelect(); loadTopicsAdmin(); }
+  catch(e){ toast(e.message,true); }
+}
+async function delTopic(id){
+  if(!confirm('این موضوع حذف شود؟')) return;
+  try{ await api('/topics/'+id,{method:'DELETE'}); await loadTopics(); fillTopicSelect(); loadTopicsAdmin(); }
+  catch(e){ toast(e.message,true); }
+}
+
+/* کمکی */
+function socialLinks(socials){
+  return (socials||[]).filter(s=>s && s.url).map(s=>{
+    let href=String(s.url).trim();
+    if(!/^https?:\/\//i.test(href)) href='https://'+href.replace(/^@/,'');
+    return `<a class="social-pill" href="${esc(href)}" target="_blank" rel="noopener">🔗 ${esc(s.platform||'لینک')}</a>`;
+  }).join('');
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function num(n){ return Number(n||0).toLocaleString('fa-IR'); }
+function num0(n){ return String(Number(n||0)); }
+
+/* شروع */
+
+/* ====================== PWA + یادآوری ====================== */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+function eventTimes(ev){
+  const d = (ev.event_date||'').trim();
+  if(!d) return null;
+  return { start: d.replace(/-/g,'')+'T180000', end: d.replace(/-/g,'')+'T200000' };
+}
+function gcalUrl(ev){
+  const t = eventTimes(ev); if(!t) return null;
+  const q = new URLSearchParams({ action:'TEMPLATE', text: ev.title||'ایونت', dates: t.start+'/'+t.end,
+    details: (ev.description||'') + (ev.organizers?('\nبرگزارکننده: '+ev.organizers):''), location: ev.address||'' });
+  return 'https://calendar.google.com/calendar/render?'+q.toString();
+}
+function icsText(ev){
+  const t = eventTimes(ev); if(!t) return null;
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const e = s => String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EventPlanner//FA','CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT','UID:ep-'+(ev.id||'x')+'@eventplanner','DTSTAMP:'+stamp,
+    'DTSTART:'+t.start,'DTEND:'+t.end,'SUMMARY:'+e(ev.title),'DESCRIPTION:'+e(ev.description||''),
+    'LOCATION:'+e(ev.address||''),'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY',
+    'DESCRIPTION:'+e('یادآوری: '+(ev.title||'')),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function downloadICS(ev){
+  const txt = icsText(ev); if(!txt){ toast('این ایونت تاریخ ندارد',true); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], {type:'text/calendar'}));
+  a.download = (ev.title||'event').replace(/[^a-zA-Z0-9آ-ی _-]/g,'')+'.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+let REMINDER_EVENT = null;
+async function openReminder(id){
+  try{ REMINDER_EVENT = await api('/events/'+id); }catch(e){ toast(e.message,true); return; }
+  const ev = REMINDER_EVENT; const g = gcalUrl(ev);
+  $('modalTitle').textContent = 'یادآوری: '+ev.title;
+  $('modalBody').innerHTML = `
+    ${ev.event_date ? `<div class="small" style="margin-bottom:12px">تاریخ ایونت: <b>${esc(ev.event_date)}</b> (ساعت پیش‌فرض ۱۸:۰۰ — در تقویم قابل تغییر)</div>`
+                    : `<div class="warn-box" style="margin-top:0">این ایونت هنوز تاریخ ندارد، پس یادآوریِ تقویم ممکن نیست.</div>`}
+    ${ev.event_date ? `
+      <div class="small" style="font-weight:700;color:var(--text);margin-bottom:8px">🔔 پیشنهادی — حتی وقتی برنامه بسته‌ست روی گوشی نوتیف می‌گیری</div>
+      ${g?`<a class="btn primary" style="width:100%;display:block;text-align:center;margin-bottom:10px;text-decoration:none" href="${g}" target="_blank" rel="noopener">افزودن به Google Calendar</a>`:''}
+      <button class="btn ghost" style="width:100%;margin-bottom:16px" onclick="downloadICS(REMINDER_EVENT)">دانلود فایل تقویم (.ics) — برای آیفون/اپل</button>
+      <hr class="sep">` : ''}
+    <div class="small" style="font-weight:700;color:var(--text);margin-bottom:8px">یادآوری در همین مرورگر</div>
+    <div class="small" style="margin-bottom:10px">فقط وقتی برنامه باز/در پس‌زمینه باشد. برای حالت بسته از تقویم بالا استفاده کن.</div>
+    <button class="btn ghost" style="width:100%" onclick="browserReminder(REMINDER_EVENT)">روشن‌کردن نوتیف مرورگر</button>`;
+  $('overlay').classList.add('show');
+}
+async function browserReminder(ev){
+  if(!('Notification' in window)){ toast('مرورگرت نوتیف رو پشتیبانی نمی‌کنه',true); return; }
+  let perm = Notification.permission;
+  if(perm==='default') perm = await Notification.requestPermission();
+  if(perm!=='granted'){ toast('اجازه‌ی نوتیف داده نشد',true); return; }
+  if(ev.event_date){
+    const dd = ev.event_date.split('-');
+    const target = new Date(+dd[0], +dd[1]-1, +dd[2], 17, 0, 0).getTime();
+    const delay = target - Date.now();
+    if(delay>0 && delay < 24*60*60*1000){ setTimeout(()=>fireNote('یادآوری ایونت', ev.title+' — یک ساعت دیگه!'), delay); toast('یادآوری برای امروز تنظیم شد'); }
+    else if(delay<=0) toast('زمان ایونت گذشته',true);
+    else toast('برای ایونتِ دورتر، از «افزودن به تقویم» استفاده کن',true);
+  } else fireNote('Event Planner', 'نوتیف فعال شد ✓');
+}
+function fireNote(title, body){
+  const opts = {body, icon:'icon-192.png', badge:'icon-192.png'};
+  if(navigator.serviceWorker && navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>{ try{ new Notification(title, opts); }catch(_){} });
+  } else { try{ new Notification(title, opts); }catch(_){} }
+}
+
+render();
+</script>
+</body>
+</html>
